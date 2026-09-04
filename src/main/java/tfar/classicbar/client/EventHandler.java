@@ -205,6 +205,17 @@ public final class EventHandler {
             event.setCanceled(true);
             return;
         }
+
+        // ★ cancel Spells & Shields native mana HUD layers (player-state independent)
+        //   S&S registers four layers: player_mana_above_hunger, player_mana_below_hunger,
+        //   player_mana_above_health, player_mana_below_health
+        if (ModList.get().isLoaded("spells_and_shields")
+                && "spells_and_shields".equals(loc.getNamespace())
+                && loc.getPath().startsWith("player_mana_")
+                && ClassicBarsConfig.getBarSettings("mana").rendersClassicBar()) {
+            event.setCanceled(true);
+            return;
+        }
         if (player == null || player.getAbilities().instabuild || player.isSpectator()) {
             return;
         }
@@ -222,7 +233,7 @@ public final class EventHandler {
             return;
         }
 
-        if (VanillaGuiLayers.FOOD_LEVEL.equals(layerName) 
+        if (VanillaGuiLayers.FOOD_LEVEL.equals(layerName)
                 && shouldCancelIndependentVanillaLayer(resolveOverlayRenderState("food", player))) {
             event.setCanceled(true);
             return;

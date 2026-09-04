@@ -2,7 +2,6 @@ package tfar.classicbar.config;
 
 import com.google.common.collect.Lists;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -28,13 +27,13 @@ import java.util.regex.Pattern;
 
 /**
  * Configuration definitions for all ClassicBar overlays.
- * 
+ *
  * <h3>Layout Rules</h3>
  * <ul>
  *   <li>Left: health, absorption, armor, armor_toughness (top→bottom)</li>
- *   <li>Right: food, blood, forbidden_hunger, mount_health, air (top→bottom)</li>
+ *   <li>Right: health_mount, food, thirst_level, blood, forbidden_hunger, mana, air (top→bottom)</li>
  * </ul>
- * 
+ *
  * <h3>Mutual Exclusion</h3>
  * <ul>
  *   <li>blood active → food DISABLED, forbidden_hunger DISABLED</li>
@@ -51,13 +50,13 @@ public class ClassicBarsConfig {
         // LEFT side
         "health", "armor", "absorption", "armor_toughness",
         // RIGHT side — health_mount at position 1
-        "health_mount", "food", "blood", "forbidden_hunger", "thirst_level", "air"
+        "health_mount", "food", "blood", "forbidden_hunger", "thirst_level", "mana", "air"
     );
 
     /** Default left-side bar ID set */
     private static final Set<String> LEFT_BAR_IDS = Set.of("health", "armor", "absorption", "armor_toughness");
 
-    /** 
+    /**
    * Default sort priority (lower = higher/top).
    * LEFT and RIGHT sides sort independently.
    */
@@ -73,7 +72,8 @@ public class ClassicBarsConfig {
         Map.entry("thirst_level", 3),
         Map.entry("blood", 4),
         Map.entry("forbidden_hunger", 5),
-        Map.entry("air", 6)
+        Map.entry("mana", 6),
+        Map.entry("air", 7)
     );
 
     public static boolean isActiveBarId(String id) {
@@ -117,6 +117,8 @@ public class ClassicBarsConfig {
     static ModConfigSpec.ConfigValue<String> thirstBarDebuffColor;
     static ModConfigSpec.ConfigValue<String> hydrationBarColor;
     static ModConfigSpec.ConfigValue<String> hydrationBarDebuffColor;
+    static ModConfigSpec.ConfigValue<String> manaBarColor;
+    static ModConfigSpec.ConfigValue<String> manaExtraBarColor;
     static ModConfigSpec.ConfigValue<String> airBarColor;
     static ModConfigSpec.ConfigValue<List<? extends String>> armorColors;
     static ModConfigSpec.ConfigValue<List<? extends String>> armorToughnessColors;
@@ -202,6 +204,8 @@ public class ClassicBarsConfig {
         saturationBarDebuffColor = generalColor(builder, "saturation_bar_debuff_color", "#87BC00");
         hydrationBarColor = generalColor(builder, "hydration_bar_color", "#00A3E2");
         hydrationBarDebuffColor = generalColor(builder, "hydration_bar_debuff_color", "#85CF25");
+        manaBarColor = generalColor(builder, "mana_bar_color", "#4062FF");
+        manaExtraBarColor = generalColor(builder, "mana_extra_bar_color", "#A05CE6");
         lavaBarColor = generalColor(builder, "lava_bar_color", "#FF8000");
         flightBarColor = generalColor(builder, "flight_bar_color", "#FFFFFF");
 
@@ -291,6 +295,7 @@ public class ClassicBarsConfig {
         registerBarConfig(builder, "blood", BarIcons.BLOOD, true);
         registerBarConfig(builder, "forbidden_hunger", BarIcons.FORBIDDEN_HUNGER, true);
         registerBarConfig(builder, "thirst_level", BarIcons.THIRST, true);
+        registerBarConfig(builder, "mana", BarIcons.MANA, true);
         registerBarConfig(builder, "air", BarIcons.AIR, true);
         builder.pop();
 
@@ -305,6 +310,7 @@ public class ClassicBarsConfig {
         registerReservedModSupport(builder, "farmersdelight", true);
         registerReservedModSupport(builder, "kaleidoscope_cookery", true);
         registerReservedModSupport(builder, "enigmaticlegacyplus", true);
+        registerReservedModSupport(builder, "spells_and_shields", true);
         builder.pop();
 
         // === Debug section (for development testing) ===

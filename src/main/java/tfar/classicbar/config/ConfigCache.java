@@ -33,6 +33,8 @@ public class ConfigCache {
     public static boolean enableEnigmaticLegacyPlus; // EnigmaticLegacyPlus compat toggle
     public static Color hydration;
     public static Color hydrationDebuff;
+    public static Color mana;
+    public static Color manaExtra;
     public static Color air;
     public static List<Color> normal = new ArrayList<>();
     public static List<Color> poison = new ArrayList<>();
@@ -96,6 +98,8 @@ public class ConfigCache {
         thirstDebuff = ColorUtils.hex2Color(ClassicBarsConfig.thirstBarDebuffColor.get());
         hydration = ColorUtils.hex2Color(ClassicBarsConfig.hydrationBarColor.get());
         hydrationDebuff = ColorUtils.hex2Color(ClassicBarsConfig.hydrationBarDebuffColor.get());
+        mana = ColorUtils.hex2Color(ClassicBarsConfig.manaBarColor.get());
+        manaExtra = ColorUtils.hex2Color(ClassicBarsConfig.manaExtraBarColor.get());
         showHydrationBar = ClassicBarsConfig.showHydrationBar.get();
         showHeldDrinkOverlay = ClassicBarsConfig.showHeldDrinkOverlay.get();
         showThirstExhaustionOverlay = ClassicBarsConfig.showThirstExhaustionOverlay.get();

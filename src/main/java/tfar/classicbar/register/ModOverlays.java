@@ -13,6 +13,7 @@ import tfar.classicbar.impl.overlays.vanilla.Hunger;
 import tfar.classicbar.impl.overlays.vanilla.MountHealth;
 import tfar.classicbar.impl.overlays.mod.Blood;
 import tfar.classicbar.impl.overlays.mod.ForbiddenHunger;
+import tfar.classicbar.impl.overlays.mod.Mana;
 import tfar.classicbar.impl.overlays.mod.Thirst;
 
 /**
@@ -61,6 +62,10 @@ public final class ModOverlays {
         if (ModList.get().isLoaded("toughasnails") || ModList.get().isLoaded("thirst")) {
             ClassicBar.logger.info("Registering thirst compat overlay (Thirst)");
             EventHandler.register(new Thirst());
+        }
+        if (ModList.get().isLoaded("spells_and_shields")) {
+            ClassicBar.logger.info("Registering spells_and_shields compat overlay (Mana)");
+            EventHandler.register(new Mana());
         }
     }
 }

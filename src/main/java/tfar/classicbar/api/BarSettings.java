@@ -1,7 +1,6 @@
 package tfar.classicbar.api;
 
 import net.minecraft.resources.ResourceLocation;
-import tfar.classicbar.api.TextFormat;
 
 public class BarSettings {
     public boolean show_text;

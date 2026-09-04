@@ -19,6 +19,7 @@ vampirism = "1.21-1.10.10"
 enigmaticlegacyplus = "ErPhQo57"
 thirst-was-taken = "YqPoqXIx"
 tough-as-nails = "mboAbksk"
+spells-and-shields = "qq5J2ASb"
 
 # Dev runtime dependencies
 curios = "yohfFbgD"
@@ -48,6 +49,9 @@ enigmaticlegacyplus = { module = "maven.modrinth:oIjj1Fan", version.ref = "enigm
 
 # 口渴 (Thirst Was Taken)
 thirst-was-taken = { module = "maven.modrinth:iUheEnjm", version.ref = "thirst-was-taken" }
+
+# 法术与盾牌 (Spells & Shields)
+spells-and-shields = { module = "maven.modrinth:spells-shields", version.ref = "spells-and-shields" }
 
 # 意志坚定 (Tough As Nails)
 tough-as-nails = { module = "maven.modrinth:ge1sOdFH", version.ref = "tough-as-nails" }

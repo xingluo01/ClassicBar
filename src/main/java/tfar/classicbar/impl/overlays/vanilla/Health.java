@@ -10,7 +10,6 @@ import tfar.classicbar.impl.BarOverlayImpl;
 import tfar.classicbar.util.Color;
 import tfar.classicbar.config.ConfigCache;
 import tfar.classicbar.util.ColorUtils;
-import tfar.classicbar.impl.overlays.vanilla.HarmType;
 import tfar.classicbar.util.ModUtils;
 import tfar.classicbar.resources.BarIcons;
 import java.util.List;

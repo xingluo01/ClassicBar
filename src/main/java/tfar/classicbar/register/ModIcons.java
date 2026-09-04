@@ -46,6 +46,11 @@ public final class ModIcons {
     public static final ResourceLocation FOOD_NOURISHMENT = icon("food_nourishment");
     public static final ResourceLocation FOOD_SATIATED_SHIELD = icon("food_satiated_shield");
 
+    //#region Spells & Shields compatibility
+    /** Mana bar icon (Spells & Shields compat) */
+    public static final ResourceLocation MANA = icon("mana");
+    //#endregion
+
     private ModIcons() {
     }
 
@@ -63,6 +68,7 @@ public final class ModIcons {
             case "health_mount", "mount_health" -> MOUNT_HEALTH;
             case "blood" -> BLOOD;
             case "thirst", "thirst_level" -> THIRST;
+            case "mana" -> MANA;
             default -> FALLBACK;
         };
     }

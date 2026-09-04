@@ -60,6 +60,12 @@ neoForge {
     version = libs.versions.neo.version.get()
 
     runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
         client {
             client()
         }
@@ -114,6 +120,10 @@ dependencies {
 
     // 意志坚定 (Tough As Nails) — 临时禁用，仅编译期
     compileOnly libs.tough.as.nails
+
+    // 法术与盾牌 (Spells & Shields)
+    compileOnly libs.spells.and.shields
+    runtimeOnly libs.spells.and.shields
 
     // === 前置模组（由神秘遗物+ 自动传递，仅开发运行需要）===
     runtimeOnly libs.curios

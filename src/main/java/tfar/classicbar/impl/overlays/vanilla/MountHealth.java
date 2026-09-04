@@ -7,9 +7,7 @@ import tfar.classicbar.client.HudRenderContext;
 import tfar.classicbar.impl.BarOverlayImpl;
 import tfar.classicbar.util.Color;
 import tfar.classicbar.util.ColorUtils;
-import tfar.classicbar.impl.overlays.vanilla.HarmType;
 import tfar.classicbar.util.ModUtils;
-import net.minecraft.resources.ResourceLocation;
 import tfar.classicbar.resources.BarIcons;
 
 /**

@@ -1,9 +1,6 @@
 package tfar.classicbar.data;
 
 import net.neoforged.neoforge.common.data.LanguageProvider;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import tfar.classicbar.ClassicBar;
 import net.minecraft.data.PackOutput;
 
 public class ClassicBarLangProvider extends LanguageProvider {

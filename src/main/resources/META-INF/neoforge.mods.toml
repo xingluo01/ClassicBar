@@ -59,3 +59,10 @@ Status icons are bars now
     ordering="NONE"
     versionRange="[0.6.0,)"
 
+[[dependencies.classicbar]]
+    modId="spells_and_shields"
+    type="optional"
+    side="CLIENT"
+    ordering="NONE"
+    versionRange="[1.21.1-2.17.0,)"
+
