@@ -72,9 +72,10 @@ class IndependentIconResourcesTest {
   @Test
   void activeVanillaDefaultsUseStableClassicBarIcons() throws IOException {
     String barIcons = readProjectFile("src/main/java/tfar/classicbar/resources/BarIcons.java");
+    String modIcons = readProjectFile("src/main/java/tfar/classicbar/register/ModIcons.java");
     String classicBarsConfig = readProjectFile("src/main/java/tfar/classicbar/config/ClassicBarsConfig.java");
-
-    assertTrue(barIcons.contains("textures/gui/icons/\" + name + \".png\""), "BarIcons should build stable ClassicBar icon paths");
+    assertTrue(modIcons.contains("textures/gui/icons/\" + name + \".png\""), "ModIcons should build stable ClassicBar icon paths");
+    assertTrue(barIcons.contains("ModIcons."), "BarIcons should keep delegating to the canonical icon registry");
     assertTrue(classicBarsConfig.contains("ClassicBar.MODID.equals(resourceLocation.getNamespace())"), "Config validator should require the ClassicBar namespace");
     assertTrue(classicBarsConfig.contains("resourceLocation.getPath().startsWith(\"textures/gui/icons/\")"), "Config validator should require the independent icon directory");
     assertTrue(classicBarsConfig.contains("resourceLocation.getPath().endsWith(\".png\")"), "Config validator should require PNG icon files");
@@ -135,7 +136,9 @@ class IndependentIconResourcesTest {
       boolean usesDirectCall = renderIconBody.contains("ModUtils.drawStandaloneIcon");
       boolean usesWrappedCall = renderIconBody.contains("ModUtils.drawIconWithTexture");
       boolean usesFlashCall = renderIconBody.contains("ModUtils.drawIconWithFlash");
-      assertTrue(usesDirectCall || usesWrappedCall || usesFlashCall, overlayName + " should draw the standalone ClassicBar icon texture");
+      // compat bars with effect states draw through the shared state-icon helper
+      boolean usesStateIcons = renderIconBody.contains("ModUtils.renderEffectIcons");
+      assertTrue(usesDirectCall || usesWrappedCall || usesFlashCall || usesStateIcons, overlayName + " should draw the standalone ClassicBar icon texture");
 
       for (String forbiddenReference : FORBIDDEN_ICON_REFERENCES) {
         assertFalse(renderIconBody.contains(forbiddenReference), overlayName + " renderIcon should not use " + forbiddenReference);

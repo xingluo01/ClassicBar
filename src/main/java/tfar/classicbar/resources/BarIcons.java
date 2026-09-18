@@ -48,8 +48,13 @@ public final class BarIcons {
     public static final ResourceLocation FOOD_NOURISHMENT = ModIcons.FOOD_NOURISHMENT;
     public static final ResourceLocation FOOD_SATIATED_SHIELD = ModIcons.FOOD_SATIATED_SHIELD;
 
-    /** Mana bar icon (Spells & Shields compat) */
-    public static final ResourceLocation MANA = ModIcons.MANA;
+    /** Mana state icons (Spells & Shields compat) */
+    public static final ResourceLocation MANA_FULL = ModIcons.MANA_FULL;
+    public static final ResourceLocation MANA_FULL_BLINKING = ModIcons.MANA_FULL_BLINKING;
+    public static final ResourceLocation MANA_LEAKING = ModIcons.MANA_LEAKING;
+    public static final ResourceLocation MANA_LEAKING_BLINKING = ModIcons.MANA_LEAKING_BLINKING;
+    public static final ResourceLocation MANA_EXTRA = ModIcons.MANA_EXTRA;
+    public static final ResourceLocation MANA_EXTRA_BLINKING = ModIcons.MANA_EXTRA_BLINKING;
 
     private BarIcons() {
     }

@@ -1,4 +1,4 @@
-# Classic Bar Unofficial v1.4.0
+# Classic Bar Unofficial v1.5.5
 
 A **NeoForge 1.21.1** community port of Tfarcenim's Classic Bar. Continuous progress bars replace Minecraft's default icon HUD — hearts, armor, food, air, and more — for a cleaner, more readable display.
 
@@ -16,7 +16,7 @@ Originally created by Tfarcenim for Minecraft Forge, this fork updates the mod t
 
 - **Dynamic health scaling** — adjusts to your actual max HP, not a fixed 20
 - **Deep customization** — every bar can be positioned, colored, and toggled through an in-game GUI
-- **Extended mod support** — five additional mods now have dedicated bar integrations (see below)
+- **Extended mod support** — six additional mods now have dedicated bar integrations (see below)
 - **Better readability** — continuous bars are easier to parse at a glance than scattered icon rows
 - **Cleaner look** — reduces visual clutter without sacrificing information
 
@@ -42,6 +42,7 @@ Originally created by Tfarcenim for Minecraft Forge, this fork updates the mod t
 - [**Farmer's Delight**](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) — golden nourishment overlay on the food bar
 - [**Kaleidoscope Cookery**](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-cookery) — red satiation-compensation overlay on the food bar
 - [**Enigmatic Legacy+**](https://www.curseforge.com/minecraft/mc-mods/enigmatic-legacy-plus) — Forbidden Curse hunger overlay (mutually exclusive with blood/food)
+- [**Spells & Shields**](https://www.curseforge.com/minecraft/mc-mods/spells-shields) — mana bar with full/leaking/extra states; requires NeoForge 21.1.233+ (Spells & Shields' own requirement)
 
 ### Multi-Effect Icon Stacking
 
@@ -102,8 +103,8 @@ This fork brings several improvements over the original Forge version:
 
 ## License
 
-**GPL-3.0-only** — This fork is released under the GNU General Public License v3.0. Includes 3x5 bitmap fonts from [Reliable-Recount](https://github.com/evanbones/Reliable-Recount) by catboybinary, also GPL-3.0.
+**GPL-3.0-only** — This fork is released under the GNU General Public License v3.0. Includes 3x5 bitmap fonts from [Reliable-Recount](https://github.com/evanbones/Reliable-Recount) by catboybinary, also GPL-3.0. Includes mana state icons derived from [Spells & Shields](https://github.com/CAS-ual-TY/Spells-And-Shields) by CAS-ual-TY, MIT.
 
 ## File
 
-- `classicbar-1.21.1-1.4.0.jar` — NeoForge 1.21.1
+- `classicbar-1.21.1-1.5.5.jar` — NeoForge 1.21.1

@@ -1,8 +1,10 @@
 package tfar.classicbar.impl.overlays.mod;
 
+import java.util.List;
 import java.util.Optional;
 
 import de.cas_ual_ty.spells.capability.ManaHolder;
+import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
@@ -31,6 +33,16 @@ import tfar.classicbar.util.ModUtils;
  * which is synced to the client by Spells &amp; Shields itself — no custom
  * sync packets are needed.
  * <p>
+ * Colors follow {@code general.mana_*_bar_color}: main fill blue (#4062FF), extra-mana
+ * segment purple (#A05CE6), and leaking (drained) fill muted green (#77AE88), which the
+ * bar switches to while Spells &amp; Shields' leaking effect is active — mirroring the
+ * drained sprite that mod swaps in.
+ * <p>
+ * The icon follows the compat state rule ({@code <bar>[_<state>][_blinking]}):
+ * {@code mana_full} normally, {@code mana_extra} while extra mana is held, and
+ * {@code mana_leaking} while the leaking effect is active; the {@code _blinking}
+ * frames flash whenever Spells &amp; Shields reports a mana change.
+ * <p>
  * All Spells &amp; Shields API calls are guarded by {@link ModList#isLoaded(String)}
  * short-circuit checks and wrapped in {@code try-catch(Throwable)} so that a missing
  * or incompatible target build can never crash the HUD (same discipline as
@@ -43,12 +55,17 @@ public class Mana extends BarOverlayImpl {
     }
 
     /** Mana data snapshot fetched from the Spells & Shields attachment. */
-    private record ManaData(float mana, float extraMana, float maxMana) {
-        static final ManaData EMPTY = new ManaData(0, 0, 0);
+    private record ManaData(float mana, float extraMana, float maxMana, boolean changedRecently) {
+        static final ManaData EMPTY = new ManaData(0, 0, 0, false);
 
         /** Usable mana = mana + extra mana, capped at maxMana for bar math. */
         float usable() {
             return Math.min(mana + extraMana, maxMana);
+        }
+
+        /** Mana held past the cap — Spells & Shields draws these as EXTRA units. */
+        boolean hasExtra() {
+            return extraMana > 0;
         }
     }
 
@@ -62,11 +79,27 @@ public class Mana extends BarOverlayImpl {
         }
         try {
             Optional<ManaHolder> holder = ManaHolder.getManaHolder(player);
+            // changeTime counts down from the last mana change — Spells & Shields' own blink trigger
             return holder
-                    .map(m -> new ManaData(m.getMana(), m.getExtraMana(), m.getMaxMana()))
+                    .map(m -> new ManaData(m.getMana(), m.getExtraMana(), m.getMaxMana(), m.changeTime > 0))
                     .orElse(ManaData.EMPTY);
         } catch (Throwable t) {
             return ManaData.EMPTY;
+        }
+    }
+
+    /**
+     * Leaking (drained) state: Spells &amp; Shields swaps its mana units for the drained
+     * sprite while its leaking effect is active, so the bar and icon follow suit.
+     */
+    private static boolean isLeaking(Player player) {
+        if (!ModList.get().isLoaded("spells_and_shields")) {
+            return false;
+        }
+        try {
+            return player.hasEffect(BuiltInRegisters.LEAKING_MOB_EFFECT);
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -142,9 +175,17 @@ public class Mana extends BarOverlayImpl {
 
     @Override
     public void renderIcon(GuiGraphics graphics, Player player, int width, int height, int vOffset) {
+        ManaData data = getManaData(player);
         int baseX = width / 2 + getIconOffset();
         int yStart = height - vOffset;
-        ModUtils.drawIconWithTexture(graphics, baseX, yStart, 9, BarIcons.MANA);
+        // resolved once per frame: ModUtils evaluates the suppliers twice (count, then draw)
+        boolean leaking = isLeaking(player);
+        boolean hasExtra = data.hasExtra();
+        ModUtils.renderEffectIcons(graphics, baseX, yStart, rightHandSide(), data.changedRecently(), ModUtils.getGuiTicks(),
+                BarIcons.MANA_FULL, BarIcons.MANA_FULL_BLINKING,
+                List.of(
+                        new ModUtils.EffectIcon(() -> hasExtra, BarIcons.MANA_EXTRA, BarIcons.MANA_EXTRA_BLINKING),
+                        new ModUtils.EffectIcon(() -> leaking, BarIcons.MANA_LEAKING, BarIcons.MANA_LEAKING_BLINKING)));
     }
 
     // ========================================================================
@@ -160,10 +201,10 @@ public class Mana extends BarOverlayImpl {
     }
 
     /**
-     * Main mana fill color (blue).
+     * Main mana fill color (blue, or muted green while draining).
      */
     @Override
     public Color getSecondaryBarColor(int index, Player player) {
-        return ConfigCache.mana;
+        return isLeaking(player) ? ConfigCache.manaLeaking : ConfigCache.mana;
     }
 }

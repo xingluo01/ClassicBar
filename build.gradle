@@ -91,6 +91,8 @@ dependencies {
 
     testImplementation platform(libs.junit.bom)
     testImplementation libs.junit.jupiter
+    // Gradle 9 不再自动注入 launcher，缺它 test 任务会报 Failed to load JUnit Platform
+    testRuntimeOnly libs.junit.launcher
 
     // === Optional mod compatibility ===
 
@@ -129,6 +131,8 @@ dependencies {
     runtimeOnly libs.curios
     runtimeOnly libs.caelus
     runtimeOnly libs.patchouli
+    // JEI：kaleidoscope_cookery 的 JEI 插件需要较新的 JEI API，显式固定避免传递解析到旧版
+    runtimeOnly libs.jei
 
     // === End optional mod compatibility ===
 }

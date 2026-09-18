@@ -47,8 +47,23 @@ public final class ModIcons {
     public static final ResourceLocation FOOD_SATIATED_SHIELD = icon("food_satiated_shield");
 
     //#region Spells & Shields compatibility
-    /** Mana bar icon (Spells & Shields compat) */
-    public static final ResourceLocation MANA = icon("mana");
+    /**
+     * Mana state icons (Spells & Shields compat).
+     * <p>
+     * Names follow the compat icon rule {@code <bar>_<state>[_blinking]}: the state is
+     * the condition selecting the icon (Spells & Shields' leaking / extra mana) and
+     * {@code _blinking} is its flash frame. The sprites derive from Spells & Shields'
+     * {@code spells_icons.png} (MIT) — see {@code scripts/crop_spells_mana_icons.py}.
+     * <p>
+     * Only {@link #MANA_FULL} is wired up so far; the other five are reserved for the
+     * {@code renderEffectIcons} state switching the compat bars use.
+     */
+    public static final ResourceLocation MANA_FULL = icon("mana_full");
+    public static final ResourceLocation MANA_FULL_BLINKING = icon("mana_full_blinking");
+    public static final ResourceLocation MANA_LEAKING = icon("mana_leaking");
+    public static final ResourceLocation MANA_LEAKING_BLINKING = icon("mana_leaking_blinking");
+    public static final ResourceLocation MANA_EXTRA = icon("mana_extra");
+    public static final ResourceLocation MANA_EXTRA_BLINKING = icon("mana_extra_blinking");
     //#endregion
 
     private ModIcons() {
@@ -68,7 +83,7 @@ public final class ModIcons {
             case "health_mount", "mount_health" -> MOUNT_HEALTH;
             case "blood" -> BLOOD;
             case "thirst", "thirst_level" -> THIRST;
-            case "mana" -> MANA;
+            case "mana" -> MANA_FULL;
             default -> FALLBACK;
         };
     }

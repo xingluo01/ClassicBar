@@ -35,6 +35,7 @@ public class ConfigCache {
     public static Color hydrationDebuff;
     public static Color mana;
     public static Color manaExtra;
+    public static Color manaLeaking;
     public static Color air;
     public static List<Color> normal = new ArrayList<>();
     public static List<Color> poison = new ArrayList<>();
@@ -100,6 +101,7 @@ public class ConfigCache {
         hydrationDebuff = ColorUtils.hex2Color(ClassicBarsConfig.hydrationBarDebuffColor.get());
         mana = ColorUtils.hex2Color(ClassicBarsConfig.manaBarColor.get());
         manaExtra = ColorUtils.hex2Color(ClassicBarsConfig.manaExtraBarColor.get());
+        manaLeaking = ColorUtils.hex2Color(ClassicBarsConfig.manaLeakingBarColor.get());
         showHydrationBar = ClassicBarsConfig.showHydrationBar.get();
         showHeldDrinkOverlay = ClassicBarsConfig.showHeldDrinkOverlay.get();
         showThirstExhaustionOverlay = ClassicBarsConfig.showThirstExhaustionOverlay.get();

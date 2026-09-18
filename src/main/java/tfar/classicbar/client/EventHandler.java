@@ -84,6 +84,8 @@ public final class EventHandler {
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Player player = ModUtils.mc.player;
         if (player == null) return;
+        // F1 hides the HUD; our layer sits outside the vanilla layers that honour the flag
+        if (ModUtils.mc.options.hideGui) return;
         if (player.getAbilities().instabuild || player.isSpectator()) return;
         ModUtils.mc.getProfiler().push("classicbars_hud");
 

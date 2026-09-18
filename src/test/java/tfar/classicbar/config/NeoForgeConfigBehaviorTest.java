@@ -41,8 +41,6 @@ class NeoForgeConfigBehaviorTest {
           "classicbar.config.mod_support.vampirism.enabled.tooltip",
           "classicbar.config.mod_support.parcool.enabled",
           "classicbar.config.mod_support.parcool.enabled.tooltip",
-          "classicbar.config.mod_support.feathers.enabled",
-          "classicbar.config.mod_support.feathers.enabled.tooltip",
           "classicbar.config.enum.bar_mode.override",
           "classicbar.config.enum.bar_mode.disabled"
   );
@@ -59,14 +57,13 @@ class NeoForgeConfigBehaviorTest {
 
   @Test
   void sourceDefinesClientConfigRegistrationSectionsAndConfigScreenExtension() throws IOException {
-    String classicBar = readProjectFile("src/main/java/tfar/classicbar/ClassicBar.java");
-    String classicBarClient = readProjectFile("src/main/java/tfar/classicbar/client/ClassicBarClient.java");
+    String modConfigs = readProjectFile("src/main/java/tfar/classicbar/register/ModConfigs.java");
     String classicBarsConfig = readProjectFile("src/main/java/tfar/classicbar/config/ClassicBarsConfig.java");
 
-    assertTrue(classicBar.contains("registerConfig(ModConfig.Type.CLIENT, ClassicBarsConfig.CLIENT_SPEC);"), "ClassicBar should register a client config spec");
-    assertTrue(classicBar.contains("registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);"), "ClassicBar should expose the NeoForge config screen extension point");
-    assertTrue(classicBarClient.contains("modBus.addListener(ClassicBarsConfig::onConfigLoading);"), "ClassicBarClient should register the ClassicBarsConfig load hook");
-    assertTrue(classicBarClient.contains("modBus.addListener(ClassicBarsConfig::onConfigReloading);"), "ClassicBarClient should register the ClassicBarsConfig reload hook");
+    assertTrue(modConfigs.contains("registerConfig(ModConfig.Type.CLIENT, ClassicBarsConfig.CLIENT_SPEC);"), "ModConfigs should register a client config spec");
+    assertTrue(modConfigs.contains("registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);"), "ModConfigs should expose the NeoForge config screen extension point");
+    assertTrue(modConfigs.contains("modBus.addListener(ClassicBarsConfig::onConfigLoading);"), "ModConfigs should register the ClassicBarsConfig load hook");
+    assertTrue(modConfigs.contains("modBus.addListener(ClassicBarsConfig::onConfigReloading);"), "ModConfigs should register the ClassicBarsConfig reload hook");
     assertTrue(classicBarsConfig.contains("public static final ModConfigSpec CLIENT_SPEC;"), "ClassicBarsConfig should own the NeoForge client spec");
     assertTrue(classicBarsConfig.contains("sectionKey(\"general\")"), "ClassicBarsConfig should define the general section translation key");
     assertTrue(classicBarsConfig.contains("sectionKey(\"layout\")"), "ClassicBarsConfig should define the layout section translation key");
@@ -166,7 +163,7 @@ class NeoForgeConfigBehaviorTest {
     assertTrue(classicBarsConfig.contains("registerReservedModSupport(builder, \"toughasnails\")"), "Reserved Tough As Nails toggle should exist");
     assertTrue(classicBarsConfig.contains("registerReservedModSupport(builder, \"vampirism\", true)"), "Reserved Vampirism toggle should exist with default true");
     assertTrue(classicBarsConfig.contains("registerReservedModSupport(builder, \"parcool\")"), "Reserved ParCool toggle should exist");
-    assertTrue(classicBarsConfig.contains("registerReservedModSupport(builder, \"feathers\")"), "Reserved Feathers toggle should exist");
+    assertFalse(classicBarsConfig.contains("registerReservedModSupport(builder, \"feathers\")"), "Feathers has no compatible NeoForge 1.21.1 build, so its reserved toggle and lang keys are removed");
     assertTrue(classicBarsConfig.contains("modSupportKey(modId, \"enabled\")"), "Reserved mod support entries should be localized through the helper key builder");
     assertTrue(buildGradle.contains("Each remaining integration stays isolated until a separate recovery task proves the NeoForge port."), "mod overlay quarantine documentation should remain in build.gradle");
   }
@@ -175,7 +172,7 @@ class NeoForgeConfigBehaviorTest {
   void sourceUsesCorrectThirstKeyAndAvoidsLegacyJsonPersistence() throws IOException {
     String classicBarsConfig = readProjectFile("src/main/java/tfar/classicbar/config/ClassicBarsConfig.java");
 
-    assertTrue(classicBarsConfig.contains("define(\"thirst_bar_color\""), "NeoForge config should use the corrected thirst_bar_color key");
+    assertTrue(classicBarsConfig.contains("generalColor(builder, \"thirst_bar_color\""), "NeoForge config should use the corrected thirst_bar_color key");
     assertFalse(classicBarsConfig.contains("define(\"thirstr_bar_color\""), "NeoForge config should not keep the misspelled thirstr_bar_color key");
 
     for (String forbidden : List.of("ForgeConfigSpec", "Gson", "JsonReader", "JsonWriter", "FileReader", "FileWriter", "config/classicbar")) {

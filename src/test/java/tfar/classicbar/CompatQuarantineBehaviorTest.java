@@ -12,13 +12,12 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CompatQuarantineBehaviorTest {
 
-  private static final Set<String> EXPECTED_QUARANTINE_EXCLUDES = Set.of();
+  // SourceSet excludes were removed once the compat overlays became active sources.
   private static final List<String> ACTIVE_VANILLA_OVERLAYS = List.of(
           "Health",
           "Armor",
@@ -38,9 +37,14 @@ class CompatQuarantineBehaviorTest {
           "new StaminaB(",
           "new Feathers("
   );
-  // Blood is now an independent overlay registered in EventHandler as active source.
-  private static final List<String> VAMPIRISM_ACTIVE_TOKENS = List.of();
+  // Blood is an active overlay registered from ModOverlays; no other active source may reference it.
+  private static final List<String> VAMPIRISM_ACTIVE_TOKENS = List.of(
+          "new Blood()",
+          "Blood.isVampireBloodActive",
+          "impl.overlays.mod.Blood"
+  );
   private static final String EVENT_HANDLER_RELATIVE = "tfar/classicbar/client/EventHandler.java";
+  private static final String MOD_OVERLAYS_RELATIVE = "tfar/classicbar/register/ModOverlays.java";
   private static final List<String> NETWORK_RESTORE_TOKENS = List.of(
           "ClassicBarNetwork",
           "SyncHandler",
@@ -57,26 +61,13 @@ class CompatQuarantineBehaviorTest {
   void buildGradleKeepsCompatSourcesQuarantinedAndDocumentsTheBoundary() throws IOException {
     String buildGradle = readProjectFile("build.gradle");
 
-    assertEquals(EXPECTED_QUARANTINE_EXCLUDES, extractSourceSetExcludes(buildGradle), "Active compile should keep mod overlay sources quarantined");
-    assertTrue(buildGradle.contains("TASK-04 compat quarantine"), "build.gradle should document that the quarantine is an intentional TASK-04 boundary");
-    assertTrue(buildGradle.contains("separate recovery task"), "build.gradle should document that each compat restore remains a separate recovery task");
-  }
-
-  @Test
-  void eventHandlerRegistersVanillaOverlaysOnly() throws IOException {
-    String eventHandler = readProjectFile("src/main/java/tfar/classicbar/client/EventHandler.java");
-
-    for (String overlayClass : ACTIVE_VANILLA_OVERLAYS) {
-      assertTrue(eventHandler.contains("new " + overlayClass + "()"), "Active EventHandler should keep " + overlayClass + " in the vanilla overlay registry");
-    }
-
-    // Blood is now an independent overlay registered in EventHandler (active source).
-    assertTrue(eventHandler.contains("new Blood()"), "EventHandler should instantiate Blood (now an independent overlay)");
-
-    // Other compat overlays (Stamina, Feathers) must remain quarantined
-    List<String> otherCompatTokens = List.of("new StaminaB(", "new Feathers(");
-    List<String> otherHits = findForbiddenTokens(eventHandler, otherCompatTokens);
-    assertTrue(otherHits.isEmpty(), "EventHandler should not register other quarantined compat overlays: " + otherHits);
+    assertTrue(extractSourceSetExcludes(buildGradle).isEmpty(),
+            "build.gradle should not re-add sourceSet excludes now that the compat overlays are active: "
+                    + extractSourceSetExcludes(buildGradle));
+    assertTrue(buildGradle.contains("TASK-04 compat quarantine"),
+            "build.gradle should document that the quarantine is an intentional TASK-04 boundary");
+    assertTrue(buildGradle.contains("separate recovery task"),
+            "build.gradle should document that each compat restore remains a separate recovery task");
   }
 
   @Test
@@ -93,9 +84,6 @@ class CompatQuarantineBehaviorTest {
 
         String text = Files.readString(file);
 
-        // Blood is under mod/ package (quarantined by isQuarantinedSource), not scanned here
-        boolean isEventHandler = relativePath.equals(EVENT_HANDLER_RELATIVE);
-
         // Check general compat tokens (excludes Blood which we handle separately)
         for (String token : COMPAT_SOURCE_TOKENS) {
           if (text.contains(token)) {
@@ -103,11 +91,12 @@ class CompatQuarantineBehaviorTest {
           }
         }
 
-        // Check Vampirism-active tokens: only EventHandler may contain them
-        if (!isEventHandler) {
+        // Check Vampirism-active tokens: only the active registration point may contain them
+        if (!relativePath.equals(MOD_OVERLAYS_RELATIVE)) {
           for (String token : VAMPIRISM_ACTIVE_TOKENS) {
             if (text.contains(token)) {
-              violations.add(relativePath + " -> vampirism-active token " + token + " (only EventHandler.java may reference Blood)");
+              violations.add(relativePath + " -> vampirism-active token " + token
+                      + " (only ModOverlays.java may reference Blood)");
             }
           }
         }
@@ -122,6 +111,49 @@ class CompatQuarantineBehaviorTest {
 
     assertTrue(violations.isEmpty(), "Active sources should stay on the pure-client vanilla path without compat/network restores: " + violations);
   }
+
+  @Test
+  void negativeTokenTablesCanReportInjectedViolations() {
+    // A negative token table that matches nothing is worthless: an empty table would make the
+    // scans in this class pass vacuously, so guard the tables themselves.
+    assertFalse(COMPAT_SOURCE_TOKENS.isEmpty(), "COMPAT_SOURCE_TOKENS must keep at least one quarantined token");
+    assertFalse(VAMPIRISM_ACTIVE_TOKENS.isEmpty(), "VAMPIRISM_ACTIVE_TOKENS must keep at least one Blood token");
+    assertFalse(NETWORK_RESTORE_TOKENS.isEmpty(), "NETWORK_RESTORE_TOKENS must keep at least one network token");
+    for (String token : COMPAT_SOURCE_TOKENS) {
+      assertFalse(findForbiddenTokens("import " + token + ";", List.of(token)).isEmpty(),
+              "COMPAT_SOURCE_TOKENS should flag " + token);
+    }
+    for (String token : VAMPIRISM_ACTIVE_TOKENS) {
+      assertFalse(findForbiddenTokens("    " + token, List.of(token)).isEmpty(),
+              "VAMPIRISM_ACTIVE_TOKENS should flag " + token);
+    }
+    for (String token : NETWORK_RESTORE_TOKENS) {
+      assertFalse(findForbiddenTokens("    " + token, List.of(token)).isEmpty(),
+              "NETWORK_RESTORE_TOKENS should flag " + token);
+    }
+  }
+
+  @Test
+  void eventHandlerRegistersVanillaOverlaysOnly() throws IOException {
+    String eventHandler = readProjectFile("src/main/java/tfar/classicbar/client/EventHandler.java");
+    String modOverlays = readProjectFile("src/main/java/tfar/classicbar/register/ModOverlays.java");
+
+    // Battle-04 centralization moved overlay wiring into ModOverlays, called from the mod constructor
+    for (String overlayClass : ACTIVE_VANILLA_OVERLAYS) {
+      assertTrue(modOverlays.contains("new " + overlayClass + "()"), "Active overlays should keep " + overlayClass + " in the vanilla overlay registry");
+    }
+
+    // Blood is an independent overlay registered from ModOverlays (active source).
+    assertTrue(modOverlays.contains("new Blood()"), "ModOverlays should instantiate Blood (independent overlay)");
+    assertTrue(eventHandler.contains("public static void register(BarOverlay"), "EventHandler should expose the overlay registration entry point");
+
+    // Other compat overlays (Stamina, Feathers) must remain quarantined
+    List<String> otherCompatTokens = List.of("new StaminaB(", "new Feathers(");
+    List<String> otherHits = findForbiddenTokens(modOverlays, otherCompatTokens);
+    assertTrue(otherHits.isEmpty(), "ModOverlays should not register other quarantined compat overlays: " + otherHits);
+  }
+
+
 
   @Test
   void metadataDoesNotClaimThirdPartyCompatSupport() throws IOException {
@@ -140,24 +172,26 @@ class CompatQuarantineBehaviorTest {
 
     assertFalse(enUs.contains("TASK-03") || enUs.contains("TASK-04"), "en_us should not leak internal task labels into user-visible lang text");
     assertFalse(zhCn.contains("TASK-03") || zhCn.contains("TASK-04"), "zh_cn should not leak internal task labels into user-visible lang text");
-    assertTrue(enUs.contains("Compatibility and reserved support for third-party mods."), "en_us should describe the mod support section");
-    assertTrue(zhCn.contains("第三方模组的兼容与预留支持。"), "zh_cn should describe the mod support section");
-    assertTrue(enUs.contains("Reserved compatibility section for Tough As Nails. No active effect in this build."), "en_us should keep Tough As Nails reserved without task labels");
+    assertTrue(enUs.contains("Compatibility toggles for third-party mods."), "en_us should describe the mod support section");
+    assertTrue(zhCn.contains("第三方模组的兼容开关。"), "zh_cn should describe the mod support section");
+    // CONTRIBUTING 9.2: entries describe the real behaviour instead of "reserved" wording
+    assertTrue(enUs.contains("Tough As Nails support is not implemented in this build."), "en_us should state the Tough As Nails gap without reserved wording");
     // VAMP-003: Vampirism is no longer reserved; it has active blood bar support
     assertTrue(enUs.contains("Compatibility section for Vampirism blood bar."), "en_us should describe active Vampirism blood bar support");
     assertTrue(enUs.contains("Vampirism Blood Bar"), "en_us should have Vampirism Blood Bar toggle name");
     assertTrue(enUs.contains("Enable Vampirism blood bar support (enabled by default when Vampirism is installed)."), "en_us should describe the Vampirism toggle effect");
-    assertTrue(enUs.contains("Reserved compatibility section for ParCool. No active effect in this build."), "en_us should keep ParCool reserved without task labels");
-    assertTrue(enUs.contains("no compatible NeoForge 1.21.1 build is currently available"), "en_us should explain why Feathers stays unavailable in this build");
+    assertTrue(enUs.contains("ParCool support is not implemented in this build."), "en_us should state the ParCool gap without reserved wording");
+    // Feathers has no compatible NeoForge 1.21.1 build, so it carries no config entry at all
+    assertFalse(enUs.contains("classicbar.config.mod_support.feathers"), "en_us should not carry a Feathers config entry without a compatible build");
     assertTrue(enUs.contains("Enabling this toggle does not restore Tough As Nails support in this build."), "en_us should explain that reserved toggles stay inactive in this build");
-    assertTrue(zhCn.contains("为 Tough As Nails 兼容功能预留。本版本中没有实际效果。"), "zh_cn should keep Tough As Nails reserved without task labels");
+    assertTrue(zhCn.contains("当前版本未实现 Tough As Nails 支持，该开关当前不生效。"), "zh_cn should state the Tough As Nails gap without reserved wording");
     // VAMP-003: Vampirism is no longer reserved in zh_cn
     assertTrue(zhCn.contains("Vampirism 血液状态栏兼容设置。"), "zh_cn should describe active Vampirism blood bar support");
     assertTrue(zhCn.contains("Vampirism 血液状态栏"), "zh_cn should have Vampirism blood bar toggle name");
     assertTrue(zhCn.contains("启用 Vampirism 血液状态栏支持（安装 Vampirism 后默认启用）。"), "zh_cn should describe the Vampirism toggle effect");
-    assertTrue(zhCn.contains("为 ParCool 兼容功能预留。本版本中没有实际效果。"), "zh_cn should keep ParCool reserved without task labels");
-    assertTrue(zhCn.contains("目前没有兼容的 NeoForge 1.21.1 构件"), "zh_cn should explain why Feathers stays unavailable in this build");
-    assertTrue(zhCn.contains("启用此开关也不会在当前版本中恢复 Tough As Nails 支持。"), "zh_cn should explain that reserved toggles stay inactive in this build");
+    assertTrue(zhCn.contains("当前版本未实现 ParCool 支持，该开关当前不生效。"), "zh_cn should state the ParCool gap without reserved wording");
+    assertFalse(zhCn.contains("目前没有兼容的 NeoForge 1.21.1 构件"), "zh_cn should not keep the removed Feathers entry");
+    assertTrue(zhCn.contains("启用该开关当前不生效。"), "zh_cn should explain that reserved toggles stay inactive in this build");
 
     // Simulate regression: remove the "Reserved compatibility section for" qualifier from Tough As Nails
     String brokenEnUs = enUs.replace("Reserved compatibility section for Tough As Nails. No active effect in this build.",
@@ -174,11 +208,6 @@ class CompatQuarantineBehaviorTest {
     return excludes;
   }
 
-  private static Set<String> findMissingQuarantineExcludes(String buildGradle) {
-    Set<String> missing = new LinkedHashSet<>(EXPECTED_QUARANTINE_EXCLUDES);
-    missing.removeAll(extractSourceSetExcludes(buildGradle));
-    return missing;
-  }
 
   private static List<String> findForbiddenTokens(String text, List<String> tokens) {
     List<String> hits = new ArrayList<>();

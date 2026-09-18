@@ -119,6 +119,7 @@ public class ClassicBarsConfig {
     static ModConfigSpec.ConfigValue<String> hydrationBarDebuffColor;
     static ModConfigSpec.ConfigValue<String> manaBarColor;
     static ModConfigSpec.ConfigValue<String> manaExtraBarColor;
+    static ModConfigSpec.ConfigValue<String> manaLeakingBarColor;
     static ModConfigSpec.ConfigValue<String> airBarColor;
     static ModConfigSpec.ConfigValue<List<? extends String>> armorColors;
     static ModConfigSpec.ConfigValue<List<? extends String>> armorToughnessColors;
@@ -206,6 +207,7 @@ public class ClassicBarsConfig {
         hydrationBarDebuffColor = generalColor(builder, "hydration_bar_debuff_color", "#85CF25");
         manaBarColor = generalColor(builder, "mana_bar_color", "#4062FF");
         manaExtraBarColor = generalColor(builder, "mana_extra_bar_color", "#A05CE6");
+        manaLeakingBarColor = generalColor(builder, "mana_leaking_bar_color", "#77AE88");
         lavaBarColor = generalColor(builder, "lava_bar_color", "#FF8000");
         flightBarColor = generalColor(builder, "flight_bar_color", "#FFFFFF");
 
@@ -295,7 +297,7 @@ public class ClassicBarsConfig {
         registerBarConfig(builder, "blood", BarIcons.BLOOD, true);
         registerBarConfig(builder, "forbidden_hunger", BarIcons.FORBIDDEN_HUNGER, true);
         registerBarConfig(builder, "thirst_level", BarIcons.THIRST, true);
-        registerBarConfig(builder, "mana", BarIcons.MANA, true);
+        registerBarConfig(builder, "mana", BarIcons.MANA_FULL, true);
         registerBarConfig(builder, "air", BarIcons.AIR, true);
         builder.pop();
 

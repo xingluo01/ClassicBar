@@ -16,7 +16,7 @@ Originally created by Tfarcenim for Minecraft Forge, this community fork updates
 
 - **Dynamic health scaling** — the health bar adjusts to your actual max HP, not a fixed 20
 - **Deep customization** — every bar can be positioned left, right, or hidden; colors, number display modes, icon toggles, and overlay effects are all configurable through an in-game GUI
-- **Extended mod support** — five additional mods now have dedicated bar integrations (see below)
+- **Extended mod support** — six additional mods now have dedicated bar integrations (see below)
 - **Better readability** — continuous bars are easier to parse at a glance than scattered icon rows
 - **Cleaner look** — reduces visual clutter while keeping all information accessible
 
@@ -42,6 +42,7 @@ Originally created by Tfarcenim for Minecraft Forge, this community fork updates
 - [**Farmer's Delight**](https://modrinth.com/mod/farmers-delight) — golden nourishment overlay on the food bar
 - [**Kaleidoscope Cookery**](https://modrinth.com/mod/kaleidoscope-cookery) — red satiation-compensation overlay on the food bar
 - [**Enigmatic Legacy+**](https://modrinth.com/mod/enigmatic-legacy-plus) — Forbidden Curse hunger overlay (mutually exclusive with blood/food)
+- [**Spells & Shields**](https://modrinth.com/mod/spells-shields) — mana bar with full/leaking/extra states; requires NeoForge 21.1.233+ (Spells & Shields' own requirement)
 
 ### Multi-Effect Icon Stacking
 
@@ -100,4 +101,4 @@ Compared to the original Forge version, this fork brings:
 
 ## License
 
-**GPL-3.0-only** — This fork is released under the GNU General Public License v3.0. Includes 3x5 bitmap fonts from [Reliable-Recount](https://github.com/evanbones/Reliable-Recount) by catboybinary, also GPL-3.0.
+**GPL-3.0-only** — This fork is released under the GNU General Public License v3.0. Includes 3x5 bitmap fonts from [Reliable-Recount](https://github.com/evanbones/Reliable-Recount) by catboybinary, also GPL-3.0. Includes mana state icons derived from [Spells & Shields](https://github.com/CAS-ual-TY/Spells-And-Shields) by CAS-ual-TY, MIT.

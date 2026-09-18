@@ -22,7 +22,7 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.section.bars.tooltip", "Per-bar ClassicBar settings for mode, icons, text, and color overlays.");
         add("classicbar.config.section.bars.button", "Open Bars");
         add("classicbar.config.section.mod_support", "Mod Support");
-        add("classicbar.config.section.mod_support.tooltip", "Compatibility and reserved support for third-party mods.");
+        add("classicbar.config.section.mod_support.tooltip", "Compatibility toggles for third-party mods.");
         add("classicbar.config.section.mod_support.button", "Open Mod Support");
 
         // === General config ===
@@ -40,8 +40,8 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.general.display_low_armor_warning.tooltip", "Flash the armor bar when equipped armor pieces are almost broken.");
         add("classicbar.config.general.show_saturation_bar", "Show saturation overlay");
         add("classicbar.config.general.show_saturation_bar.tooltip", "Render the saturation fill on top of the food bar.");
-        add("classicbar.config.general.show_hydration_bar", "Reserved hydration overlay");
-        add("classicbar.config.general.show_hydration_bar.tooltip", "Reserved for future compatibility work. No active effect in this build.");
+        add("classicbar.config.general.show_hydration_bar", "Hydration overlay");
+        add("classicbar.config.general.show_hydration_bar.tooltip", "Render Thirst Was Taken's hydration as a sub-bar of the thirst bar.");
         add("classicbar.config.general.nourishment_bar_color", "Nourishment Bar Color");
         add("classicbar.config.general.nourishment_bar_color.tooltip", "Bar color when Nourishment (FarmersDelight) is active");
         add("classicbar.config.general.satiated_shield_bar_color", "Satiated Shield Bar Color");
@@ -50,40 +50,40 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.general.forbidden_curse_bar_color.tooltip", "Color of the hunger bar when under the Forbidden Curse (EnigmaticLegacy+).");
         add("classicbar.config.general.disable_fd_nourishment_overlay", "Disable FD Nourishment Overlay");
         add("classicbar.config.general.disable_fd_nourishment_overlay.tooltip", "Hides Farmer's Delight's golden nourishment overlay on the food bar to prevent overlapping with Classic Bar");
-        add("classicbar.config.general.show_held_food_overlay", "Reserved held food overlay");
-        add("classicbar.config.general.show_held_food_overlay.tooltip", "Reserved for future compatibility work. No active effect in this build.");
-        add("classicbar.config.general.show_held_drink_overlay", "Reserved held drink overlay");
-        add("classicbar.config.general.show_held_drink_overlay.tooltip", "Reserved for future compatibility work. No active effect in this build.");
-        add("classicbar.config.general.show_exhaustion_overlay", "Reserved exhaustion overlay");
-        add("classicbar.config.general.show_exhaustion_overlay.tooltip", "Reserved for future compatibility work. No active effect in this build.");
+        add("classicbar.config.general.show_held_food_overlay", "Held food preview (not implemented)");
+        add("classicbar.config.general.show_held_food_overlay.tooltip", "Not rendered in this build - the held-food preview is not implemented yet.");
+        add("classicbar.config.general.show_held_drink_overlay", "Held drink preview");
+        add("classicbar.config.general.show_held_drink_overlay.tooltip", "Preview how much thirst the held drink restores.");
+        add("classicbar.config.general.show_exhaustion_overlay", "Exhaustion overlay");
+        add("classicbar.config.general.show_exhaustion_overlay.tooltip", "Not rendered in this build - food exhaustion is not drawn yet.");
         add("classicbar.config.general.show_food_preview", "Show Food Preview");
         add("classicbar.config.general.show_food_preview.tooltip", "Display a preview of hunger and saturation restoration when holding food items");
-        add("classicbar.config.general.show_thirst_exhaustion_overlay", "Reserved thirst exhaustion overlay");
-        add("classicbar.config.general.show_thirst_exhaustion_overlay.tooltip", "Reserved for future compatibility work. No active effect in this build.");
-        add("classicbar.config.general.transition_speed", "Reserved transition speed");
-        add("classicbar.config.general.transition_speed.tooltip", "Animation speed used by reserved compat overlays when that work is restored later.");
+        add("classicbar.config.general.show_thirst_exhaustion_overlay", "Thirst exhaustion overlay");
+        add("classicbar.config.general.show_thirst_exhaustion_overlay.tooltip", "Not rendered in this build - thirst exhaustion is cached but not drawn yet.");
+        add("classicbar.config.general.transition_speed", "Transition speed");
+        add("classicbar.config.general.transition_speed.tooltip", "No transition animation reads this value in this build.");
         add("classicbar.config.general.hunger_bar_color", "Hunger bar color");
         add("classicbar.config.general.hunger_bar_color.tooltip", "Base fill color used by the hunger bar.");
         add("classicbar.config.general.hunger_bar_debuff_color", "Hunger debuff color");
         add("classicbar.config.general.hunger_bar_debuff_color.tooltip", "Fill color used by the hunger bar while the Hunger debuff is active.");
-        add("classicbar.config.general.thirst_bar_color", "Reserved thirst bar color");
-        add("classicbar.config.general.thirst_bar_color.tooltip", "Reserved for future thirst compat. This replaces the legacy misspelled thirstr_bar_color key.");
-        add("classicbar.config.general.thirst_bar_debuff_color", "Reserved thirst debuff color");
-        add("classicbar.config.general.thirst_bar_debuff_color.tooltip", "Reserved for future thirst compat while a thirst debuff is active.");
+        add("classicbar.config.general.thirst_bar_color", "Thirst bar color");
+        add("classicbar.config.general.thirst_bar_color.tooltip", "Main fill color of the thirst bar. Replaces the legacy misspelled thirstr_bar_color key.");
+        add("classicbar.config.general.thirst_bar_debuff_color", "Thirst debuff color");
+        add("classicbar.config.general.thirst_bar_debuff_color.tooltip", "Thirst bar fill color while a thirst debuff is active.");
         add("classicbar.config.general.air_bar_color", "Air bar color");
         add("classicbar.config.general.air_bar_color.tooltip", "Base fill color used by the air bar.");
         add("classicbar.config.general.saturation_bar_color", "Saturation color");
         add("classicbar.config.general.saturation_bar_color.tooltip", "Fill color used by the saturation overlay.");
         add("classicbar.config.general.saturation_bar_debuff_color", "Saturation debuff color");
         add("classicbar.config.general.saturation_bar_debuff_color.tooltip", "Fill color used by the saturation overlay while the Hunger debuff is active.");
-        add("classicbar.config.general.hydration_bar_color", "Reserved hydration color");
-        add("classicbar.config.general.hydration_bar_color.tooltip", "Reserved for future compatibility work. No active effect in this build.");
-        add("classicbar.config.general.hydration_bar_debuff_color", "Reserved hydration debuff color");
-        add("classicbar.config.general.hydration_bar_debuff_color.tooltip", "Reserved for future hydration compat while a debuff is active.");
-        add("classicbar.config.general.lava_bar_color", "Reserved lava color");
-        add("classicbar.config.general.lava_bar_color.tooltip", "Reserved for future compat overlays.");
-        add("classicbar.config.general.flight_bar_color", "Reserved flight color");
-        add("classicbar.config.general.flight_bar_color.tooltip", "Reserved for future compat overlays.");
+        add("classicbar.config.general.hydration_bar_color", "Hydration bar color");
+        add("classicbar.config.general.hydration_bar_color.tooltip", "Fill color of the hydration sub-bar.");
+        add("classicbar.config.general.hydration_bar_debuff_color", "Hydration debuff color");
+        add("classicbar.config.general.hydration_bar_debuff_color.tooltip", "Hydration sub-bar fill color while a debuff is active.");
+        add("classicbar.config.general.lava_bar_color", "Lava bar color");
+        add("classicbar.config.general.lava_bar_color.tooltip", "No overlay uses this color in this build.");
+        add("classicbar.config.general.flight_bar_color", "Flight bar color");
+        add("classicbar.config.general.flight_bar_color.tooltip", "No overlay uses this color in this build.");
         add("classicbar.config.general.armor_color_values", "Armor gradient colors");
         add("classicbar.config.general.armor_color_values.tooltip", "Color list used by the armor bar gradient.");
         add("classicbar.config.general.armor_toughness_color_values", "Armor toughness gradient colors");
@@ -126,7 +126,6 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.layout.placement_blood", "Blood");
         add("classicbar.config.layout.placement_forbidden_hunger", "Forbidden Hunger");
         add("classicbar.config.layout.placement_thirst_level", "Thirst");
-        add("classicbar.config.layout.placement_thirst_level.tooltip", "Placement for the thirst bar");
         add("classicbar.config.layout.placement_value", "Placement");
         add("classicbar.config.layout.priority_value", "Priority");
 
@@ -257,26 +256,26 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.bars.forbidden_hunger.text_format.tooltip", "Controls how the numeric value is displayed for the forbidden hunger bar.");
 
         // === Bars: Thirst Level ===
-        add("classicbar.config.bars.thirst_level", "Thirst");
-        add("classicbar.config.bars.thirst_level.tooltip", "Replaces the food bar with a thirst bar when a thirst mod is loaded");
-        add("classicbar.config.bars.thirst_level.mode", "thirst_level");
-        add("classicbar.config.bars.thirst_level.show_text", "Show thirst value");
-        add("classicbar.config.bars.thirst_level.color_overlay", "Thirst bar color");
+        add("classicbar.config.bars.thirst_level", "Thirst bar");
+        add("classicbar.config.bars.thirst_level.tooltip", "Settings for the thirst bar.");
+        add("classicbar.config.bars.thirst_level.mode", "Thirst mode");
+        add("classicbar.config.bars.thirst_level.show_text", "Show thirst text");
+        add("classicbar.config.bars.thirst_level.color_overlay", "Thirst color overlay");
         add("classicbar.config.bars.thirst_level.icon", "Thirst icon");
         add("classicbar.config.bars.thirst_level.text_format", "Thirst text format");
 
         // === Mod Support ===
         add("classicbar.config.mod_support.toughasnails", "Tough As Nails");
-        add("classicbar.config.mod_support.toughasnails.tooltip", "Reserved compatibility section for Tough As Nails. No active effect in this build.");
-        add("classicbar.config.mod_support.toughasnails.enabled", "Reserved Tough As Nails toggle");
+        add("classicbar.config.mod_support.toughasnails.tooltip", "Tough As Nails support is not implemented in this build.");
+        add("classicbar.config.mod_support.toughasnails.enabled", "Tough As Nails support toggle");
         add("classicbar.config.mod_support.toughasnails.enabled.tooltip", "Enabling this toggle does not restore Tough As Nails support in this build.");
         add("classicbar.config.mod_support.vampirism", "Vampirism");
         add("classicbar.config.mod_support.vampirism.tooltip", "Compatibility section for Vampirism blood bar.");
         add("classicbar.config.mod_support.vampirism.enabled", "Vampirism Blood Bar");
         add("classicbar.config.mod_support.vampirism.enabled.tooltip", "Enable Vampirism blood bar support (enabled by default when Vampirism is installed).");
         add("classicbar.config.mod_support.parcool", "ParCool");
-        add("classicbar.config.mod_support.parcool.tooltip", "Reserved compatibility section for ParCool. No active effect in this build.");
-        add("classicbar.config.mod_support.parcool.enabled", "Reserved ParCool toggle");
+        add("classicbar.config.mod_support.parcool.tooltip", "ParCool support is not implemented in this build.");
+        add("classicbar.config.mod_support.parcool.enabled", "ParCool support toggle");
         add("classicbar.config.mod_support.parcool.enabled.tooltip", "Enabling this toggle does not restore ParCool support in this build.");
 
         add("classicbar.config.mod_support.farmersdelight", "FarmersDelight Compat");
@@ -306,16 +305,6 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.enum.barplacement.hidden", "Hidden");
 
         // === Top-level config keys (thirst support) ===
-        add("classicbar.config.thirst_bar_color", "Thirst bar color");
-        add("classicbar.config.thirst_bar_debuff_color", "Thirst bar debuff color");
-        add("classicbar.config.hydration_bar_color", "Hydration bar color");
-        add("classicbar.config.hydration_bar_debuff_color", "Hydration bar debuff color");
-        add("classicbar.config.show_hydration_bar", "Show hydration bar");
-        add("classicbar.config.show_hydration_bar.tooltip", "Shows the hydration (quench) sub-bar under the thirst bar");
-        add("classicbar.config.show_held_drink_overlay", "Show held drink overlay");
-        add("classicbar.config.show_held_drink_overlay.tooltip", "Shows thirst info when holding a drinkable item");
-        add("classicbar.config.show_thirst_exhaustion_overlay", "Show thirst exhaustion overlay");
-        add("classicbar.config.show_thirst_exhaustion_overlay.tooltip", "Shows thirst exhaustion flash effect");
 
         // === Debug ===
         add("classicbar.config.section.debug", "Debug");
@@ -335,5 +324,63 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.debug.vampire.tooltip", "Sets vampire level to 1, disable to revert to human");
         add("classicbar.config.debug.forbidden_curse", "Forbidden Curse");
         add("classicbar.config.debug.forbidden_curse.tooltip", "Applies Enigmatic Legacy+ Forbidden Curse, disable to remove");
+
+        // === Spells & Shields compat (kept in step with en_us.json) ===
+        add("classicbar.config.layout.placement_mana", "Mana");
+        add("classicbar.config.general.mana_bar_color", "Mana bar color");
+        add("classicbar.config.general.mana_bar_color.tooltip", "Main fill color of the mana bar (Spells & Shields compat).");
+        add("classicbar.config.general.mana_extra_bar_color", "Mana extra segment color");
+        add("classicbar.config.general.mana_extra_bar_color.tooltip", "Color of the extra mana segment appended after the main mana fill. The bar is capped at max mana; bonus mana beyond the cap is not drawn.");
+        add("classicbar.config.general.mana_leaking_bar_color", "Mana leaking bar color");
+        add("classicbar.config.general.mana_leaking_bar_color.tooltip", "Fill color used while the Spells & Shields leaking effect is draining mana (mirrors that mod's drained mana sprite).");
+        add("classicbar.config.bars.mana", "Mana bar");
+        add("classicbar.config.bars.mana.tooltip", "Settings for the Spells & Shields mana bar.");
+        add("classicbar.config.bars.mana.show_text", "Show mana text");
+        add("classicbar.config.bars.mana.show_text.tooltip", "Render the numeric mana value next to the mana bar.");
+        add("classicbar.config.bars.mana.icon", "Mana icon");
+        add("classicbar.config.bars.mana.icon.tooltip", "ClassicBar icon resource for the mana overlay. Must stay inside classicbar:textures/gui/icons/*.png.");
+        add("classicbar.config.bars.mana.mode", "Mana mode");
+        add("classicbar.config.bars.mana.mode.tooltip", "OVERRIDE enables the ClassicBar mana overlay (requires Spells & Shields), DISABLED turns it off.");
+        add("classicbar.config.bars.mana.color_overlay", "Mana color overlay");
+        add("classicbar.config.bars.mana.color_overlay.tooltip", "#RRGGBB replaces all fill passes for this bar. #AARRGGBB alpha-blends with the original fill colors instead of changing render transparency.");
+        add("classicbar.config.bars.mana.text_format", "Mana text format");
+        add("classicbar.config.bars.mana.text_format.tooltip", "Controls how the mana value is displayed. current_only: 12, current_max: 12 / 20, percent_max: 60% / 20.");
+        add("classicbar.config.mod_support.spells_and_shields", "Spells & Shields");
+        add("classicbar.config.mod_support.spells_and_shields.tooltip", "Compatibility section for Spells & Shields mana bar.");
+        add("classicbar.config.mod_support.spells_and_shields.enabled", "Spells & Shields Mana Bar");
+        add("classicbar.config.mod_support.spells_and_shields.enabled.tooltip", "Enable Spells & Shields mana bar support (enabled by default when Spells & Shields is installed).");
+
+        // === NeoForge config screen ===
+        add("classicbar.configuration.title", "Classic Bar Configuration");
+        add("classicbar.configuration.section.classicbar.client.toml", "Client Settings");
+
+        // === Config screen sub-group buttons and remaining UI keys ===
+        add("classicbar.config.bars.health.button", "Health bar");
+        add("classicbar.config.bars.armor.button", "Armor bar");
+        add("classicbar.config.bars.absorption.button", "Absorption bar");
+        add("classicbar.config.bars.armor_toughness.button", "Armor toughness bar");
+        add("classicbar.config.bars.health_mount.button", "Mount health bar");
+        add("classicbar.config.bars.food.button", "Food bar");
+        add("classicbar.config.bars.blood.button", "Blood bar");
+        add("classicbar.config.bars.forbidden_hunger.button", "Forbidden Hunger bar");
+        add("classicbar.config.bars.thirst_level.button", "Thirst bar");
+        add("classicbar.config.bars.mana.button", "Mana bar");
+        add("classicbar.config.bars.air.button", "Air bar");
+        add("classicbar.config.general.absorption_color_values.button", "Absorption gradient colors");
+        add("classicbar.config.general.absorption_poison_color_values.button", "Poisoned absorption colors");
+        add("classicbar.config.general.absorption_wither_color_values.button", "Withered absorption colors");
+        add("classicbar.config.general.armor_color_values.button", "Armor gradient colors");
+        add("classicbar.config.general.armor_toughness_color_values.button", "Armor toughness gradient colors");
+        add("classicbar.config.general.normal_colors.button", "Normal health colors");
+        add("classicbar.config.general.normal_fractions.button", "Normal health breakpoints");
+        add("classicbar.config.general.poisoned_colors.button", "Poisoned health colors");
+        add("classicbar.config.general.poisoned_fractions.button", "Poisoned health breakpoints");
+        add("classicbar.config.general.withered_colors.button", "Withered health colors");
+        add("classicbar.config.general.withered_fractions.button", "Withered health breakpoints");
+        add("classicbar.configuration.section.classicbar.client.toml.title", "Classic Bar (client)");
+        add("classicbar.config.section.debug.tooltip", "Development testing toggles. Not meant for normal play.");
+        add("classicbar.config.section.debug.button", "Open Debug");
+        add("classicbar.config.mod_support.thirst.enabled.tooltip", "Enable Thirst Was Taken support for the thirst bar.");
+
     }
 }

@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.5.5 — 2026-09-18
+
+### Added
+- 配置层：mana 状态图标接入状态切换（leaking / extra + 闪烁帧），新增 `general.mana_leaking_bar_color`（默认 #77AE88），法力主填充在 leaking 状态下改用该颜色
+
+### Fixed
+- F1 隐藏 HUD 时 ClassicBar 各状态栏未被一并隐藏（`EventHandler.render` 补 `options.hideGui` 守卫）
+- 测试基建：补 `junit-platform-launcher` 运行时依赖（Gradle 9 不再自动注入，`gradlew test` 此前无法启动），并同步 9 项早期重构后陈旧的契约断言（覆盖注册位置已迁至 ModOverlays / ModConfigs、BarIcons 改为委托 ModIcons、S&S 新增 client 侧依赖）；修复 3 处已失去约束力的断言（空期望集合、空 token 表恒真、语义脱节），并为负向 token 表增加非空与判别力守卫（含注入验证）
+- 本地化：补齐 NeoForge 配置屏请求的 26 个缺失键（`classicbar.configuration.*`、各 section/列表/bar 的 `.button` 等，此前打开配置屏会告警）、zh_cn 的 `config.debug` 修正为 `config.section.debug`、`bars.thirst_level.*` 与 `mod_support.thirst.*` 缺失键
+
+### Changed
+- 开发环境依赖更新：NeoForge 21.1.248、Farmer's Delight 1.3.4、Kaleidoscope Cookery 1.4.1、Vampirism 1.10.13、EnigmaticLegacy+ 1.0.0；JEI 改为显式固定（修复 kaleidoscope 插件对 JEI 旧 API 的 NoSuchMethodError）
+- 本地化一致性：thirst_level 栏补齐栏名/按钮/图标/模式/文本格式标签与 `.button` 键、收起 mode 占位值（thirst_level → Thirst mode）并删除重复的 `config.show_*` / `config.thirst_bar*` / `config.hydration_bar*` 遗留顶层键（代码使用 general.show_*，旧键已无人引用）；blood / forbidden_hunger / mana 的栏名与子标签对齐 11 个栏的统一模板；layout 位置名去除多余的“值”后缀、统一 color_overlay 的“颜色覆盖”与 text_format 的“…值显示格式”
+- 本地化：按 CONTRIBUTING §9.2 把“预留 / 本版本无实际效果”文案改为如实描述实际行为；移除无代码依据的 Feathers 配置项及其语言键（无兼容的 NeoForge 1.21.1 构件）
+- Spells & Shields 法力图标改为状态图标集：mana_full / mana_full_blinking / mana_leaking / mana_leaking_blinking / mana_extra / mana_extra_blinking，由 `scripts/crop_spells_mana_icons.py` 从上游 spells_icons.png 合成（MIT 归属见 release 文档 License 段）
+- 移除旧占位图 `assets/classicbar/textures/gui/icons/mana.png`；法力条默认图标与图标渲染改指向 `mana_full`
+
+### Migration
+- 已有配置的 `bars.mana.icon` 若仍指向 `classicbar:textures/gui/icons/mana.png`，请改为 `mana_full.png` 或删除该行：该文件已移除，旧值会渲染成缺失贴图占位
+
 ## v1.5.4 — 2026-05-12
 
 ### Chore
