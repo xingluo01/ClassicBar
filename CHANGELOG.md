@@ -16,6 +16,7 @@
 ### Fixed
 - 口渴兼容层：清理 Thirst overlay 中对上游类型的直接引用，统一通过适配器边界读取，避免缺失依赖时类初始化失败
 - 创造/旁观模式：坐骑生命条继续按原版 `VEHICLE_HEALTH` 行为渲染，其余生存状态条保持隐藏
+- 构建：移除仅适用于 Windows 的 `trustStoreType=Windows-ROOT` JVM 参数，修复 Linux CI runner 上依赖解析的 SSL 初始化失败
 
 ### Notes
 - TWT2 / TWR 端到端（口渴条 / 水合子条 / 手持饮品预览 / 原生层隐藏）尚未在游戏内实机验证，复验方式见 `docs/dev-standards/thirst-compat.md` 第 6 节
