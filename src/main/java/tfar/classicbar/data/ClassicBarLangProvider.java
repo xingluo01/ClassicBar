@@ -41,7 +41,7 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.general.show_saturation_bar", "Show saturation overlay");
         add("classicbar.config.general.show_saturation_bar.tooltip", "Render the saturation fill on top of the food bar.");
         add("classicbar.config.general.show_hydration_bar", "Hydration overlay");
-        add("classicbar.config.general.show_hydration_bar.tooltip", "Render Thirst Was Taken's hydration as a sub-bar of the thirst bar.");
+        add("classicbar.config.general.show_hydration_bar.tooltip", "Render the thirst mod's hydration as a sub-bar of the thirst bar.");
         add("classicbar.config.general.nourishment_bar_color", "Nourishment Bar Color");
         add("classicbar.config.general.nourishment_bar_color.tooltip", "Bar color when Nourishment (FarmersDelight) is active");
         add("classicbar.config.general.satiated_shield_bar_color", "Satiated Shield Bar Color");
@@ -290,9 +290,9 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.mod_support.enigmaticlegacyplus.tooltip", "Compatibility section for EnigmaticLegacy+ Forbidden Hunger bar.");
         add("classicbar.config.mod_support.enigmaticlegacyplus.enabled", "EnigmaticLegacy+ Forbidden Hunger");
         add("classicbar.config.mod_support.enigmaticlegacyplus.enabled.tooltip", "Enable compatibility with EnigmaticLegacy+ Forbidden Hunger bar.");
-        add("classicbar.config.mod_support.thirst", "Thirst Was Taken");
-        add("classicbar.config.mod_support.thirst.tooltip", "Enable support for Thirst Was Taken mod");
-        add("classicbar.config.mod_support.thirst.enabled", "Enable Thirst Was Taken support");
+        add("classicbar.config.mod_support.thirst", "Thirst (Was Taken / Was Reclaimed / Was Taken 2)");
+        add("classicbar.config.mod_support.thirst.tooltip", "Enable support for Thirst Was Taken, Thirst Was Reclaimed and Thirst Was Taken 2.");
+        add("classicbar.config.mod_support.thirst.enabled", "Thirst bar support");
 
         // === Enum values ===
         add("classicbar.config.enum.bar_mode.override", "Override vanilla");
@@ -303,8 +303,6 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.config.enum.barplacement.left", "Left");
         add("classicbar.config.enum.barplacement.right", "Right");
         add("classicbar.config.enum.barplacement.hidden", "Hidden");
-
-        // === Top-level config keys (thirst support) ===
 
         // === Debug ===
         add("classicbar.config.section.debug", "Debug");
@@ -380,7 +378,7 @@ public class ClassicBarLangProvider extends LanguageProvider {
         add("classicbar.configuration.section.classicbar.client.toml.title", "Classic Bar (client)");
         add("classicbar.config.section.debug.tooltip", "Development testing toggles. Not meant for normal play.");
         add("classicbar.config.section.debug.button", "Open Debug");
-        add("classicbar.config.mod_support.thirst.enabled.tooltip", "Enable Thirst Was Taken support for the thirst bar.");
+        add("classicbar.config.mod_support.thirst.enabled.tooltip", "Enable thirst bar support for Thirst Was Taken, Thirst Was Reclaimed and Thirst Was Taken 2.");
 
     }
 }

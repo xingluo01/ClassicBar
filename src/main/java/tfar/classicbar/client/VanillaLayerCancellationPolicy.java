@@ -5,6 +5,17 @@ final class VanillaLayerCancellationPolicy {
     private VanillaLayerCancellationPolicy() {
     }
 
+    /**
+     * Creative/spectator keep only player-state-independent overlays.
+     * <p>
+     * Vanilla gates the survival HUD on {@code gameMode.canHurtPlayer()}, so health, armor,
+     * food and air are hidden in those modes. {@code VEHICLE_HEALTH} is only gated on
+     * {@code !options.hideGui} and still renders, so the mount bar must keep being drawn.
+     */
+    static boolean rendersInRestrictedMode(String overlayId) {
+        return "health_mount".equals(overlayId);
+    }
+
     static boolean rendersClassicBar(String modeName) {
         return !isDisabled(modeName);
     }

@@ -16,7 +16,7 @@ Originally created by Tfarcenim for Minecraft Forge, this community fork updates
 
 - **Dynamic health scaling** — the health bar adjusts to your actual max HP, not a fixed 20
 - **Deep customization** — every bar can be positioned left, right, or hidden; colors, number display modes, icon toggles, and overlay effects are all configurable through an in-game GUI
-- **Extended mod support** — six additional mods now have dedicated bar integrations (see below)
+- **Extended mod support** — eight additional mods now have dedicated bar integrations (see below)
 - **Better readability** — continuous bars are easier to parse at a glance than scattered icon rows
 - **Cleaner look** — reduces visual clutter while keeping all information accessible
 
@@ -37,7 +37,8 @@ Originally created by Tfarcenim for Minecraft Forge, this community fork updates
 
 ### Mod Compatibility
 
-- [**Thirst Was Taken**](https://modrinth.com/mod/thirst-was-taken) — thirst bar + hydration sub-bar + drink preview
+- [**Thirst Was Taken**](https://modrinth.com/mod/thirst-was-taken) / [**Thirst Was Reclaimed**](https://modrinth.com/mod/thirst-was-reclaimed) — thirst bar + hydration sub-bar + drink preview (both mods share mod id `thirst`; the adapter matching the installed one is picked at runtime)
+- [**Thirst Was Taken 2**](https://modrinth.com/mod/thirst-was-taken-2) — thirst bar + hydration sub-bar + drink preview via its public API (mod id `thirstwastaken2`; requires NeoForge 21.1.262+)
 - [**Vampirism**](https://modrinth.com/mod/vampirism) — blood level bar (replaces the food bar when in vampire form)
 - [**Farmer's Delight**](https://modrinth.com/mod/farmers-delight) — golden nourishment overlay on the food bar
 - [**Kaleidoscope Cookery**](https://modrinth.com/mod/kaleidoscope-cookery) — red satiation-compensation overlay on the food bar

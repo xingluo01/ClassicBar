@@ -1,8 +1,8 @@
 [versions]
 minecraft = "1.21.1"
-# 下限 21.1.248：Spells & Shields 要 [21.1.233,)、JEI 19.56 要 [21.1.238,)
-neo_version = "21.1.248"
-mod_version = "1.5.5"
+# 下限 21.1.262：Thirst Was Taken 2 要 [21.1.262,)，同时满足 Spells & Shields [21.1.233,)、JEI 19.56 [21.1.238,)
+neo_version = "21.1.262"
+mod_version = "1.5.7"
 java = "21"
 
 # Plugins
@@ -18,7 +18,10 @@ farmers-delight = "1.21.1-1.3.4"
 kaleidoscope-cookery = "1.4.1-neoforge+mc1.21.1"
 vampirism = "1.21-1.10.13"
 enigmaticlegacyplus = "sE5KVcHA"
+# 口渴四兄弟：TWT/TWR 共用 modid "thirst"（靠包根区分），TWT2 用独立 modid "thirstwastaken2"（见 ThirstSources）
 thirst-was-taken = "YqPoqXIx"
+thirst-was-reclaimed = "Y7Tm4V7W"
+thirst-was-taken-2 = "a8f0wgN9"
 tough-as-nails = "mboAbksk"
 spells-and-shields = "qq5J2ASb"
 
@@ -54,8 +57,14 @@ enigmaticlegacyplus = { module = "maven.modrinth:oIjj1Fan", version.ref = "enigm
 # 口渴 (Thirst Was Taken)
 thirst-was-taken = { module = "maven.modrinth:iUheEnjm", version.ref = "thirst-was-taken" }
 
-# 法术与盾牌 (Spells & Shields)
-spells-and-shields = { module = "maven.modrinth:spells-shields", version.ref = "spells-and-shields" }
+# 口渴重铸版 (Thirst Was Reclaimed) — 与 TWT 同 modid，仅编译期引到类路径
+thirst-was-reclaimed = { module = "maven.modrinth:B9HAFlgU", version.ref = "thirst-was-reclaimed" }
+
+# 口渴2 (Thirst Was Taken 2) — 独立 modid "thirstwastaken2"，公开 API 位于 com.thirstwastaken2.api
+thirst-was-taken2 = { module = "maven.modrinth:thirst-was-taken-2", version.ref = "thirst-was-taken-2" }
+
+# 法术与盾牌 (Spells & Shields) — 用 Modrinth 项目 ID 4cfxEMAc（原 slug spells-shields 已更名，旧 Maven 路径 404）
+spells-and-shields = { module = "maven.modrinth:4cfxEMAc", version.ref = "spells-and-shields" }
 
 # 意志坚定 (Tough As Nails)
 tough-as-nails = { module = "maven.modrinth:ge1sOdFH", version.ref = "tough-as-nails" }

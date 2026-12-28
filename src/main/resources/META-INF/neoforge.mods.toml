@@ -53,6 +53,13 @@ Status icons are bars now
     versionRange="[1.21.1-2.1.5,)"
 
 [[dependencies.classicbar]]
+    modId="thirstwastaken2"
+    type="optional"
+    side="CLIENT"
+    ordering="NONE"
+    versionRange="[1.1.0,)"
+
+[[dependencies.classicbar]]
     modId="enigmaticlegacyplus"
     type="optional"
     side="CLIENT"

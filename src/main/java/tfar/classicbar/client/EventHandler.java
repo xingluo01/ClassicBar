@@ -39,6 +39,8 @@ public final class EventHandler {
 
     private static final ResourceLocation HUD_LAYER = ResourceLocation.fromNamespaceAndPath(ClassicBar.MODID, "hud");
     private static final LayeredDraw.Layer HUD_RENDERER = EventHandler::render;
+    private static final ResourceLocation THIRST_WAS_TAKEN_2_LAYER =
+            ResourceLocation.fromNamespaceAndPath("thirstwastaken2", "thirst_bar");
 
     private static final List<BarOverlay> all = new ArrayList<>();
     public static final Map<String, BarOverlay> registry = new HashMap<>();
@@ -86,7 +88,9 @@ public final class EventHandler {
         if (player == null) return;
         // F1 hides the HUD; our layer sits outside the vanilla layers that honour the flag
         if (ModUtils.mc.options.hideGui) return;
-        if (player.getAbilities().instabuild || player.isSpectator()) return;
+        // creative/spectator: vanilla hides the survival HUD but still draws the mount health,
+        // so only player-state-independent overlays keep rendering there
+        boolean restrictedMode = player.getAbilities().instabuild || player.isSpectator();
         ModUtils.mc.getProfiler().push("classicbars_hud");
 
         HudRenderContext context = new HudRenderContext();
@@ -94,6 +98,9 @@ public final class EventHandler {
         int screenHeight = graphics.guiHeight();
 
         for (BarOverlay overlay : all) {
+            if (restrictedMode && !VanillaLayerCancellationPolicy.rendersInRestrictedMode(overlay.name())) {
+                continue;
+            }
             boolean rightHand = overlay.rightHandSide();
             try {
                 overlay.render(context, graphics, player, screenWidth, screenHeight, context.getOffset(rightHand));
@@ -218,6 +225,16 @@ public final class EventHandler {
             event.setCanceled(true);
             return;
         }
+        // ★ cancel vanilla mount health layer (player-state independent)
+        //   vanilla only gates VEHICLE_HEALTH on !hideGui, so it renders in creative/spectator too
+        //   and has to be cancelled before the creative/spectator guard below
+        if (player != null
+                && VanillaGuiLayers.VEHICLE_HEALTH.equals(loc)
+                && shouldCancelIndependentVanillaLayer(resolveOverlayRenderState("health_mount", player))) {
+            event.setCanceled(true);
+            return;
+        }
+
         if (player == null || player.getAbilities().instabuild || player.isSpectator()) {
             return;
         }
@@ -250,7 +267,12 @@ public final class EventHandler {
             return;
         }
 
-        if (VanillaGuiLayers.VEHICLE_HEALTH.equals(layerName) && shouldCancelIndependentVanillaLayer(resolveOverlayRenderState("health_mount", player))) {
+        // ★ cancel Thirst Was Taken 2 native thirst bar layer when ClassicBar's thirst overlay takes over
+        //   TWT2 stacks its row off Gui.rightHeight after FOOD_LEVEL; cancelling FOOD_LEVEL alone leaves
+        //   that row at the bottom overlapping ClassicBar's own bars, so hide it explicitly.
+        if (ModList.get().isLoaded("thirstwastaken2")
+                && THIRST_WAS_TAKEN_2_LAYER.equals(layerName)
+                && shouldCancelIndependentVanillaLayer(resolveOverlayRenderState("thirst_level", player))) {
             event.setCanceled(true);
             return;
         }

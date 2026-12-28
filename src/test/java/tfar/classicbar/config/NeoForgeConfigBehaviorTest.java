@@ -149,6 +149,10 @@ class NeoForgeConfigBehaviorTest {
     assertTrue(clientEventHandler.contains("resolveOverlayRenderState"), "vanilla cancellation should resolve per-overlay runtime state");
     assertTrue(clientEventHandler.contains("ConfigCache.isOverlayActiveInLayout(overlayId)"), "vanilla cancellation should respect whether a bar is active in the current layout");
     assertTrue(clientEventHandler.contains("settings.cancelsVanillaLayer()"), "Only OVERRIDE mode should request vanilla cancellation");
+    assertTrue(clientEventHandler.contains("restrictedMode && !VanillaLayerCancellationPolicy.rendersInRestrictedMode(overlay.name())"), "creative/spectator should keep rendering player-state-independent overlays only");
+    assertTrue(clientEventHandler.indexOf("VanillaGuiLayers.VEHICLE_HEALTH.equals(loc)")
+                    < clientEventHandler.indexOf("if (player == null || player.getAbilities().instabuild || player.isSpectator())"),
+            "mount health cancellation must run before the creative/spectator guard");
     assertTrue(classicBarsConfig.contains("public static void onConfigLoading"), "ClassicBarsConfig should own the client config load hook");
     assertTrue(classicBarsConfig.contains("public static void onConfigReloading"), "ClassicBarsConfig should own the client config reload hook");
     assertTrue(classicBarsConfig.contains("event.getConfig().getType() == ModConfig.Type.CLIENT"), "Config reload should guard on client config type");

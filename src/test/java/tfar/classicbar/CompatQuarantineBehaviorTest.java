@@ -45,6 +45,17 @@ class CompatQuarantineBehaviorTest {
   );
   private static final String EVENT_HANDLER_RELATIVE = "tfar/classicbar/client/EventHandler.java";
   private static final String MOD_OVERLAYS_RELATIVE = "tfar/classicbar/register/ModOverlays.java";
+  // The thirst adapters sit in the quarantined mod/ directory, so the token scans above exempt them.
+  // These two invariants are what keeps the adapter boundary from being bypassed silently.
+  private static final String THIRST_OVERLAY_RELATIVE = "src/main/java/tfar/classicbar/impl/overlays/mod/Thirst.java";
+  private static final String THIRST_SOURCES_RELATIVE = "src/main/java/tfar/classicbar/impl/overlays/mod/ThirstSources.java";
+  private static final List<String> THIRST_UPSTREAM_TOKENS = List.of(
+          "dev.ghen.thirst.api",
+          "cn.mlus.thirst.api",
+          "com.thirstwastaken2.api",
+          "toughasnails.api",
+          "ModAttachment"
+  );
   private static final List<String> NETWORK_RESTORE_TOKENS = List.of(
           "ClassicBarNetwork",
           "SyncHandler",
@@ -197,6 +208,65 @@ class CompatQuarantineBehaviorTest {
     String brokenEnUs = enUs.replace("Reserved compatibility section for Tough As Nails. No active effect in this build.",
             "Compatibility section for Tough As Nails.");
     assertFalse(collectModSupportMessagingFailures(brokenEnUs, zhCn).isEmpty(), "Messaging verifier should fail if reserved compat wording regresses");
+  }
+
+  @Test
+  void thirstOverlayKeepsUpstreamTypesInsideItsAdapters() throws IOException {
+    // Registering an upstream type in the overlay itself would fail during class initialization,
+    // where the adapters' failure handling no longer applies.
+    String overlay = readProjectFile(THIRST_OVERLAY_RELATIVE);
+
+    for (String token : THIRST_UPSTREAM_TOKENS) {
+      assertFalse(overlay.contains(token),
+              "Thirst overlay should reach thirst mods only through its adapters, found: " + token);
+    }
+    assertTrue(overlay.contains("ThirstSources.read("), "Thirst overlay should read thirst data through ThirstSources");
+    assertTrue(overlay.contains("ThirstSources.previewDrink("), "Thirst overlay should preview drinks through ThirstSources");
+  }
+
+  @Test
+  void thirstAdaptersKeepHistoricPriorityOrder() throws IOException {
+    // Thirst Was Taken and Thirst Was Reclaimed share the mod id "thirst", so the probe order is the
+    // only thing that decides which adapter wins; Thirst Was Taken 2 has its own mod id and takes
+    // precedence over the legacy pair when both are installed.
+    String sources = readProjectFile(THIRST_SOURCES_RELATIVE);
+
+    int toughAsNails = sources.indexOf("new ToughAsNailsSource()");
+    int taken2 = sources.indexOf("new ThirstTaken2Source()");
+    int taken = sources.indexOf("new ThirstTakenSource()");
+    int reclaimed = sources.indexOf("new ThirstReclaimedSource()");
+
+    assertTrue(toughAsNails >= 0 && taken2 >= 0 && taken >= 0 && reclaimed >= 0,
+            "ThirstSources should list all four thirst adapters");
+    assertTrue(toughAsNails < taken2, "Tough As Nails should keep its historic first probe position");
+    assertTrue(taken2 < taken, "Thirst Was Taken 2 should be probed before the legacy thirst pair");
+    assertTrue(taken < reclaimed, "Thirst Was Taken should be probed before Thirst Was Reclaimed");
+  }
+
+  @Test
+  void thirstWasTaken2SupportUsesPublicApiAndHidesNativeHudLayer() throws IOException {
+    String adapter = readProjectFile("src/main/java/tfar/classicbar/impl/overlays/mod/ThirstTaken2Source.java");
+    String sources = readProjectFile(THIRST_SOURCES_RELATIVE);
+    String modOverlays = readProjectFile("src/main/java/tfar/classicbar/register/ModOverlays.java");
+    String eventHandler = readProjectFile("src/main/java/tfar/classicbar/client/EventHandler.java");
+    String metadata = readProjectFile("src/main/resources/META-INF/neoforge.mods.toml");
+
+    assertTrue(adapter.contains("com.thirstwastaken2.api.ThirstApi"),
+            "TWT2 adapter should target its public API package");
+    for (String call : List.of("ThirstApi.isEnabled(", "ThirstApi.thirst(", "ThirstApi.quenched(",
+            "ThirstApi.thirstValues(")) {
+      assertTrue(adapter.contains(call), "TWT2 adapter should read through the public API: " + call);
+    }
+    assertTrue(modOverlays.contains("isLoaded(\"thirstwastaken2\")"),
+            "ModOverlays should register the Thirst overlay when only Thirst Was Taken 2 is installed");
+    assertTrue(sources.contains("isLoaded(\"thirstwastaken2\")"),
+            "ThirstSources should include Thirst Was Taken 2 in its loaded-but-unmatched warning");
+    assertTrue(eventHandler.contains("\"thirstwastaken2\"") && eventHandler.contains("\"thirst_bar\""),
+            "EventHandler should target the TWT2 native thirst bar layer");
+    assertTrue(eventHandler.contains("resolveOverlayRenderState(\"thirst_level\", player)"),
+            "TWT2 native layer cancellation should follow the thirst_level overlay state");
+    assertTrue(metadata.contains("modId=\"thirstwastaken2\""),
+            "Metadata should declare the optional Thirst Was Taken 2 dependency");
   }
 
   private static Set<String> extractSourceSetExcludes(String buildGradle) {

@@ -44,6 +44,19 @@ class EventHandlerCancellationBehaviorTest {
     return (boolean) method.invoke(null, modeName);
   }
 
+  @Test
+  void mountHealthStillRendersInCreativeAndSpectatorWhileSurvivalBarsDoNot() throws Exception {
+    assertTrue(rendersInRestrictedMode("health_mount"), "Vanilla keeps VEHICLE_HEALTH visible in creative/spectator, so the mount bar must keep rendering there");
+    for (String overlayId : new String[]{"health", "absorption", "armor", "food", "air", "HEALTH_MOUNT", "health_mount_x"}) {
+      assertFalse(rendersInRestrictedMode(overlayId), overlayId + " is hidden by vanilla in creative/spectator and must stay skipped");
+    }
+  }
+
+  private static boolean rendersInRestrictedMode(String overlayId) throws Exception {
+    Method method = policyMethod("rendersInRestrictedMode", String.class);
+    return (boolean) method.invoke(null, overlayId);
+  }
+
   private static boolean shouldCancelIndependentVanillaLayer(String modeName, boolean activeInLayout, boolean shouldRender) throws Exception {
     Method method = policyMethod("shouldCancelIndependentVanillaLayer", String.class, boolean.class, boolean.class);
     return (boolean) method.invoke(null, modeName, activeInLayout, shouldRender);

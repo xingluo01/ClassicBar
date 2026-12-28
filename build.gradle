@@ -116,9 +116,13 @@ dependencies {
     compileOnly libs.enigmaticlegacyplus
     runtimeOnly libs.enigmaticlegacyplus
 
-    // 口渴 (Thirst Was Taken)
+    // 口渴模组：TWT 与 TWR 共用 modid "thirst"，TWT2 使用独立 modid "thirstwastaken2"
+    // 三个 jar 都只进 compileOnly；runtimeOnly 一次只挂一个（TWT/TWR 同 modid 会冲突，
+    // 且多个口渴系统同时生效没有意义）。需要改测 TWT/TWR 时，替换下面这行 runtimeOnly。
     compileOnly libs.thirst.was.taken
-    runtimeOnly libs.thirst.was.taken
+    compileOnly libs.thirst.was.reclaimed
+    compileOnly libs.thirst.was.taken2
+    runtimeOnly libs.thirst.was.taken2
 
     // 意志坚定 (Tough As Nails) — 临时禁用，仅编译期
     compileOnly libs.tough.as.nails

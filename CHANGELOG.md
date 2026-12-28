@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.5.7 — 2026-12-28
+
+### Added
+- 口渴兼容层：新增 **Thirst Was Taken 2 (TWT2)** 支持（modid `thirstwastaken2`，公开 API `com.thirstwastaken2.api.ThirstApi`）：识别独立 modid 注册口渴条，接入口渴值 / 水合值 / 手持饮品预览，并在 ClassicBar 口渴条接管时取消 TWT2 原生 HUD 层 `thirstwastaken2:thirst_bar`，修复 TWT2 原生口渴条不显示/与 ClassicBar 状态栏重叠的问题（[#4](https://github.com/xingluo01/ClassicBar/issues/4)）
+- CI/CD：新增 GitHub Actions 自动发布工作流，推送 `v*` tag 或手动触发时校验 tag 与 `mod_version` 一致、构建并断言产物，随后自动发布 Modrinth 并创建 GitHub Release；支持 `dry_run` 预演（仅构建与生成说明，不上传）
+
+### Changed
+- 口渴兼容层：探测顺序更新为 TAN → TWT2 → TWT → TWR；`mod_support.thirst.*` 中英文文案覆盖 Thirst Was Taken / Thirst Was Reclaimed / Thirst Was Taken 2
+- 开发环境：NeoForge 21.1.248 → 21.1.262（TWT2 要求 `[21.1.262,)`），开发运行时 `runtimeOnly` 切到 Thirst Was Taken 2
+- 构建：Spells & Shields 的 Modrinth Maven 坐标改用项目 ID `4cfxEMAc`（原 slug `spells-shields` 已更名，旧地址 404）
+- 文档与发行说明：更新 `docs/dev-standards/thirst-compat.md` 与 Modrinth 发布说明
+- 测试：扩充源码级断言，锁定 TWT2 适配器探测顺序、注册条件与原生 HUD 层取消
+
+### Fixed
+- 口渴兼容层：清理 Thirst overlay 中对上游类型的直接引用，统一通过适配器边界读取，避免缺失依赖时类初始化失败
+- 创造/旁观模式：坐骑生命条继续按原版 `VEHICLE_HEALTH` 行为渲染，其余生存状态条保持隐藏
+
+### Notes
+- TWT2 / TWR 端到端（口渴条 / 水合子条 / 手持饮品预览 / 原生层隐藏）尚未在游戏内实机验证，复验方式见 `docs/dev-standards/thirst-compat.md` 第 6 节
+
+## v1.5.6 — 2026-10-11
+
+### Added
+- 口渴兼容层：新增 **Thirst Was Reclaimed (TWR)** 支持。TWR 与 Thirst Was Taken 共用 modid `thirst`，改按 API 类探测选择适配器，两者任选其一安装均能显示口渴条（[#2](https://github.com/xingluo01/ClassicBar/issues/2)）
+
+### Changed
+- 口渴兼容层重构为「探测 + 适配器」两层：`ThirstSources` 负责探测与缓存，每个模组一个 `ThirstSource` 实现（TAN / TWT / TWR），`Thirst` overlay 不再直接引用上游类型，新增或退役模组只动单个文件
+- 失败可诊断：上游调用抛错或类链接失败时，按来源各记一条 warn 日志（原先为完全静默的 `catch`，正是“装了重铸版却没有口渴条”的成因）
+- 本地化：`mod_support.thirst.*` 品牌名改为中性表述，同时覆盖 Thirst Was Taken 与 Thirst Was Reclaimed
+- 文档：新增 `docs/dev-standards/thirst-compat.md`（适配器分层、新增/退役模组步骤、发版清单）
+- 测试：新增 2 条源码级断言，锁定「overlay 不得引用上游类型」与「适配器探测顺序 TAN → TWT → TWR」
+- 未实机验证：TWR 端到端（口渴条 / 水合子条 / 手持饮品预览 / 减益配色）尚未在游戏内跑过，复验方式见 `docs/dev-standards/thirst-compat.md` 第 6 节
+
 ## v1.5.5 — 2026-09-18
 
 ### Added

@@ -1,0 +1,170 @@
+name: Release
+
+# tag v* 触发：构建 -> 发布说明 -> Modrinth -> GitHub Release。
+# workflow_dispatch 可预演：dry_run=true 时只构建并生成说明，不上传。
+# 策略参考 MC-1.21.1-Mod-Template/docs/CI_RELEASE.md。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (vX.Y.Z)
+        required: true
+        type: string
+      dry_run:
+        description: Build and collect changelog only
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || 'FhdcxNf6' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - name: Resolve version and artifact
+        id: meta
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            v*) ;;
+            *) echo "::error::Release tag must look like vX.Y.Z, got: ${TAG}"; exit 1 ;;
+          esac
+          version="${TAG#v}"
+          mod_version=$(sed -n 's/^mod_version = "\(.*\)"/\1/p' gradle/libs.versions.toml | head -n 1 | tr -d '\r')
+          mc_version=$(sed -n 's/^minecraft = "\(.*\)"/\1/p' gradle/libs.versions.toml | head -n 1 | tr -d '\r')
+          mod_id=$(sed -n 's/^mod_id=//p' gradle.properties | head -n 1 | tr -d '\r')
+          test -n "$version" && test -n "$mod_version" && test -n "$mc_version" && test -n "$mod_id"
+          if [ "$version" != "$mod_version" ]; then
+            echo "::error::Tag ${TAG} does not match mod_version ${mod_version} in gradle/libs.versions.toml"
+            exit 1
+          fi
+          version_full="${mc_version}-${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "version_full=${version_full}" >> "$GITHUB_OUTPUT"
+          echo "game_version=${mc_version}" >> "$GITHUB_OUTPUT"
+          echo "mod_id=${mod_id}" >> "$GITHUB_OUTPUT"
+          echo "JAR=build/libs/${mod_id}-${version_full}.jar" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate release configuration
+        if: ${{ env.DRY_RUN != 'true' }}
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          for name in MODRINTH_TOKEN MODRINTH_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing $name. Configure it in Settings -> Secrets and variables -> Actions."
+              exit 1
+            fi
+          done
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build --stacktrace
+
+      - name: Assert the artifact exists and no unexpected jar is present
+        run: |
+          set -euo pipefail
+          MOD_ID="${{ steps.meta.outputs.mod_id }}"
+          test -f "$JAR" || { echo "::error::Expected artifact missing: $JAR"; exit 1; }
+          found=0
+          for jar in build/libs/*.jar; do
+            [ -f "$jar" ] || continue
+            found=1
+            case "$(basename "$jar")" in
+              "${MOD_ID}"-*) ;;
+              *) echo "::error::Unexpected jar in build/libs: $jar"; exit 1 ;;
+            esac
+          done
+          test "$found" -eq 1
+
+      - name: Collect changelog
+        id: changelog
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_FULL: ${{ steps.meta.outputs.version_full }}
+        run: |
+          set -euo pipefail
+          BODY=""
+          SOURCE="none"
+          if [ -f CHANGELOG.md ]; then
+            BODY=$(awk -v ver="$VERSION" '
+              /^## / {
+                if (found) exit
+                if ($0 ~ ("^## v" ver "([^0-9.]|$)") || index($0, "## [" ver "]") == 1) { found = 1; next }
+              }
+              found { print }
+            ' CHANGELOG.md | sed -e '/./,$!d')
+            if [ -n "$BODY" ]; then SOURCE="CHANGELOG.md"; fi
+          fi
+          if [ -z "$BODY" ]; then
+            SOURCE="commit log"
+            PREVIOUS=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "${TAG}^" 2>/dev/null || true)
+            if [ -n "$PREVIOUS" ]; then
+              BODY=$(git log --no-merges --pretty=format:'- %s (%h)' "${PREVIOUS}..${TAG}")
+            else
+              BODY=$(git log --no-merges --pretty=format:'- %s (%h)' "${TAG}")
+            fi
+          fi
+          echo "changelog source: $SOURCE (${#BODY} chars)"
+          {
+            echo "body<<CHANGELOG_EOF"
+            echo "# Classic Bar Unofficial $VERSION_FULL"
+            echo
+            echo "$BODY"
+            echo
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Modrinth
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: Kir-Antipov/mc-publish@v3.3.0
+        with:
+          modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: ${{ env.JAR }}
+          name: Classic Bar Unofficial ${{ steps.meta.outputs.version_full }}
+          version: ${{ steps.meta.outputs.version_full }}
+          version-type: release
+          changelog: ${{ steps.changelog.outputs.body }}
+          game-versions: ${{ steps.meta.outputs.game_version }}
+          loaders: neoforge
+          java: '21'
+          fail-mode: fail
+
+      - name: Create GitHub release
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.TAG }}
+          body: ${{ steps.changelog.outputs.body }}
+          files: ${{ env.JAR }}
+          fail_on_unmatched_files: true
+          generate_release_notes: false

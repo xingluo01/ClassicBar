@@ -28,7 +28,7 @@
   "classicbar.config.general.show_saturation_bar": "Show saturation overlay",
   "classicbar.config.general.show_saturation_bar.tooltip": "Render the saturation fill on top of the food bar.",
   "classicbar.config.general.show_hydration_bar": "Hydration overlay",
-  "classicbar.config.general.show_hydration_bar.tooltip": "Render Thirst Was Taken's hydration as a sub-bar of the thirst bar.",
+  "classicbar.config.general.show_hydration_bar.tooltip": "Render the thirst mod's hydration as a sub-bar of the thirst bar.",
   "classicbar.config.general.nourishment_bar_color": "Nourishment Bar Color",
   "classicbar.config.general.nourishment_bar_color.tooltip": "Bar color when Nourishment (FarmersDelight) is active",
   "classicbar.config.general.satiated_shield_bar_color": "Satiated Shield Bar Color",
@@ -283,9 +283,9 @@
   "classicbar.config.bars.thirst_level.color_overlay": "Thirst color overlay",
   "classicbar.config.bars.thirst_level.icon": "Thirst icon",
   "classicbar.config.bars.thirst_level.text_format": "Thirst text format",
-  "classicbar.config.mod_support.thirst": "Thirst Was Taken",
-  "classicbar.config.mod_support.thirst.tooltip": "Enable support for Thirst Was Taken mod",
-  "classicbar.config.mod_support.thirst.enabled": "Enable Thirst Was Taken support",
+  "classicbar.config.mod_support.thirst": "Thirst (Was Taken / Was Reclaimed / Was Taken 2)",
+  "classicbar.config.mod_support.thirst.tooltip": "Enable support for Thirst Was Taken, Thirst Was Reclaimed and Thirst Was Taken 2.",
+  "classicbar.config.mod_support.thirst.enabled": "Thirst bar support",
   "classicbar.config.section.debug": "Debug",
   "classicbar.config.debug.wither": "Wither (every 1min, 2min duration)",
   "classicbar.config.debug.wither.tooltip": "Applies Wither II every minute for testing bar colors",
@@ -328,5 +328,5 @@
   "classicbar.configuration.section.classicbar.client.toml.title": "Classic Bar (client)",
   "classicbar.config.section.debug.tooltip": "Development testing toggles. Not meant for normal play.",
   "classicbar.config.section.debug.button": "Open Debug",
-  "classicbar.config.mod_support.thirst.enabled.tooltip": "Enable Thirst Was Taken support for the thirst bar."
+  "classicbar.config.mod_support.thirst.enabled.tooltip": "Enable thirst bar support for Thirst Was Taken, Thirst Was Reclaimed and Thirst Was Taken 2."
 }

@@ -28,7 +28,7 @@
   "classicbar.config.general.show_saturation_bar": "显示饱和度覆盖层",
   "classicbar.config.general.show_saturation_bar.tooltip": "在食物条上叠加渲染饱和度填充。",
   "classicbar.config.general.show_hydration_bar": "水合度子条",
-  "classicbar.config.general.show_hydration_bar.tooltip": "把 Thirst Was Taken 的水合度画成口渴条下方的子条。",
+  "classicbar.config.general.show_hydration_bar.tooltip": "把口渴模组的水合度画成口渴条下方的子条。",
   "classicbar.config.general.nourishment_bar_color": "滋养效果条颜色",
   "classicbar.config.general.nourishment_bar_color.tooltip": "农夫乐事·滋养效果激活时的饱食度条颜色",
   "classicbar.config.general.satiated_shield_bar_color": "饱腹代偿条颜色",
@@ -283,9 +283,9 @@
   "classicbar.config.bars.thirst_level.color_overlay": "口渴颜色覆盖",
   "classicbar.config.bars.thirst_level.icon": "口渴图标",
   "classicbar.config.bars.thirst_level.text_format": "口渴值显示格式",
-  "classicbar.config.mod_support.thirst": "Thirst Was Taken",
-  "classicbar.config.mod_support.thirst.tooltip": "启用对 Thirst Was Taken 模组的支持",
-  "classicbar.config.mod_support.thirst.enabled": "启用 Thirst Was Taken 支持",
+  "classicbar.config.mod_support.thirst": "口渴（Thirst Was Taken / Was Reclaimed / Was Taken 2）",
+  "classicbar.config.mod_support.thirst.tooltip": "启用对 Thirst Was Taken、Thirst Was Reclaimed 与 Thirst Was Taken 2 模组的支持。",
+  "classicbar.config.mod_support.thirst.enabled": "口渴条支持",
   "classicbar.config.section.debug": "调试",
   "classicbar.config.debug.wither": "凋零（每1分钟，持续2分钟）",
   "classicbar.config.debug.wither.tooltip": "每1分钟给予凋零 II，用于测试状态条颜色",
@@ -328,5 +328,5 @@
   "classicbar.configuration.section.classicbar.client.toml.title": "Classic Bar（客户端）",
   "classicbar.config.section.debug.tooltip": "开发测试开关，正常游玩无需使用。",
   "classicbar.config.section.debug.button": "打开调试",
-  "classicbar.config.mod_support.thirst.enabled.tooltip": "启用 Thirst Was Taken 的口渴值状态栏支持。"
+  "classicbar.config.mod_support.thirst.enabled.tooltip": "启用 Thirst Was Taken、Thirst Was Reclaimed 与 Thirst Was Taken 2 的口渴值状态栏支持。"
 }

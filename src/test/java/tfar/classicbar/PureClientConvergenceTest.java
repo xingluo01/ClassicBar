@@ -45,7 +45,7 @@ class PureClientConvergenceTest {
       clientSideDeclarations++;
     }
 
-    assertEquals(6, clientSideDeclarations, "NeoForge metadata should declare client-only dependencies for farmersdelight, kaleidoscope_cookery, vampirism, thirst, enigmaticlegacyplus, and spells_and_shields");
+    assertEquals(7, clientSideDeclarations, "NeoForge metadata should declare client-only dependencies for farmersdelight, kaleidoscope_cookery, vampirism, thirst, thirstwastaken2, enigmaticlegacyplus, and spells_and_shields");
     assertFalse(metadata.contains("side=\"BOTH\""), "NeoForge metadata should not keep BOTH-side dependency declarations");
   }
 

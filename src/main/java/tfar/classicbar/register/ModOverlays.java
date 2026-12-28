@@ -59,7 +59,10 @@ public final class ModOverlays {
             ClassicBar.logger.info("Registering enigmaticlegacyplus compat overlay (ForbiddenHunger)");
             EventHandler.register(new ForbiddenHunger());
         }
-        if (ModList.get().isLoaded("toughasnails") || ModList.get().isLoaded("thirst")) {
+        // Thirst Was Taken and Thirst Was Reclaimed share the "thirst" mod id; Thirst Was Taken 2 uses
+        // "thirstwastaken2". ThirstSources picks the adapter by probing API classes.
+        if (ModList.get().isLoaded("toughasnails") || ModList.get().isLoaded("thirst")
+                || ModList.get().isLoaded("thirstwastaken2")) {
             ClassicBar.logger.info("Registering thirst compat overlay (Thirst)");
             EventHandler.register(new Thirst());
         }

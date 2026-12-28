@@ -5,7 +5,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
 import tfar.classicbar.client.HudRenderContext;
 import tfar.classicbar.compat.ModCompat;
 import tfar.classicbar.config.ClassicBarsConfig;
@@ -18,18 +17,22 @@ import tfar.classicbar.util.ModUtils;
 /**
  * ClassicBar overlay for third-party mod thirst/hydration systems.
  * <p>
- * Supports <b>Tough As Nails</b> ({@code toughasnails}) and
- * <b>Thirst Was Taken</b> ({@code thirst}) mods.
- * Renders the player's thirst level and hydration as classic-style progress bars.
- * Mutually exclusive with {@link Blood} and {@link tfar.classicbar.impl.overlays.mod.ForbiddenHunger} overlays.
- * This overlay replaces the vanilla food bar when a thirst system is active.
+ * Renders the player's thirst level and hydration as classic-style progress bars, replacing the
+ * vanilla food bar while a thirst system is active.
  *
- * <h3>API Routing</h3>
+ * <h3>Adapter routing</h3>
+ * Upstream API calls are isolated behind {@link ThirstSources}, which resolves a single
+ * {@link ThirstSource} for the installed mod:
  * <ul>
- *   <li>TAN (toughasnails): {@code ThirstHelper.getThirst(player)} — returns {@code IThirst}</li>
- *   <li>TWT (thirst): {@code player.getData(ModAttachment.PLAYER_THIRST)} — returns {@code PlayerThirst}</li>
+ *   <li>Tough As Nails ({@code toughasnails}) — checked first</li>
+ *   <li>Thirst Was Taken 2 ({@code thirstwastaken2}, public API class {@code ThirstApi})</li>
+ *   <li>Thirst Was Taken ({@code thirst}, package {@code dev.ghen.thirst})</li>
+ *   <li>Thirst Was Reclaimed ({@code thirst}, package {@code cn.mlus.thirst})</li>
  * </ul>
- * TAN is checked first if both mods are loaded.
+ * Thirst Was Taken and Thirst Was Reclaimed share the mod id {@code thirst}, so the adapter is chosen
+ * by probing their API classes rather than by mod id. Keep this class free of upstream types: an
+ * unguarded reference fails during class initialization, where the adapter's own failure handling no
+ * longer applies.
  */
 public class Thirst extends BarOverlayImpl {
 
@@ -41,67 +44,24 @@ public class Thirst extends BarOverlayImpl {
     private double lastThirstLevel = 0;
     private long thirstUpdateCounter = 0;
 
-    /** Thirst data internal record */
-    private record ThirstData(int thirst, int hydration, float exhaustion) {}
-
     // ========================================================================
-    //  API Routing — TAN priority
+    //  Adapter routing (detection rules live in ThirstSources)
     // ========================================================================
 
     /**
-     * Fetch thirst data. TAN first (if both mods are loaded).
+     * @return thirst data of the active adapter, or {@link ThirstData#EMPTY} when none serves the player
      */
     private static ThirstData getThirstData(Player player) {
-        // [TAN compat shelved] Tough As Nails thirst system not activated in this build
-        if (ModList.get().isLoaded("toughasnails")) {
-            try {
-                toughasnails.api.thirst.IThirst tan = toughasnails.api.thirst.ThirstHelper.getThirst(player);
-                if (tan != null) {
-                    return new ThirstData(tan.getThirst(), (int) tan.getHydration(), tan.getExhaustion());
-                }
-            } catch (Throwable t) {
-                // fall through
-            }
-        }
-        if (ModList.get().isLoaded("thirst")) {
-            try {
-                dev.ghen.thirst.foundation.common.capability.IThirst twt =
-                        (dev.ghen.thirst.foundation.common.capability.IThirst)
-                                player.getData(dev.ghen.thirst.foundation.common.capability.ModAttachment.PLAYER_THIRST);
-                if (twt != null) {
-                    return new ThirstData(twt.getThirst(), twt.getQuenched(), twt.getExhaustion());
-                }
-            } catch (Throwable t) {
-                // fall through
-            }
-        }
-        return new ThirstData(0, 0, 0);
+        ThirstData data = ThirstSources.read(player);
+        return data == null ? ThirstData.EMPTY : data;
     }
 
     /**
-     * Runtime check: is player in active thirst state (mod loaded + data available).
-     * Used by {@link #shouldRender} and external mutual exclusion checks.
+     * Runtime check used by {@link #shouldRender}: the player is backed by a thirst system that the
+     * active adapter can read.
      */
     public static boolean isThirstActive(Player player) {
-        // [TAN compat shelved] Tough As Nails thirst system not activated in this build
-        if (ModList.get().isLoaded("toughasnails")) {
-            try {
-                return toughasnails.api.thirst.ThirstHelper.getThirst(player) != null;
-            } catch (Throwable t) {
-                return false;
-            }
-        }
-        if (ModList.get().isLoaded("thirst")) {
-            try {
-                dev.ghen.thirst.foundation.common.capability.IThirst twt =
-                        (dev.ghen.thirst.foundation.common.capability.IThirst)
-                                player.getData(dev.ghen.thirst.foundation.common.capability.ModAttachment.PLAYER_THIRST);
-                return twt != null;
-            } catch (Throwable t) {
-                return false;
-            }
-        }
-        return false;
+        return ThirstSources.read(player) != null;
     }
 
     // ========================================================================
@@ -155,35 +115,30 @@ public class Thirst extends BarOverlayImpl {
 
         // --- Drink preview ---
         ItemStack held = player.getMainHandItem();
-        if (!held.isEmpty() && ConfigCache.showHeldDrinkOverlay) {
-            try {
-                if (dev.ghen.thirst.api.ThirstHelper.itemRestoresThirst(held)) {
-                    int previewThirst = dev.ghen.thirst.api.ThirstHelper.getThirst(held);
-                    int previewQuenched = dev.ghen.thirst.api.ThirstHelper.getQuenched(held);
-
-                    int currentThirstVal = data.thirst();
-                    int newThirstVal = Math.min((int) maxThirst, currentThirstVal + previewThirst);
-                    double thirstPreview = Math.max(0, newThirstVal - currentThirstVal);
-
-                    double currentQuenched = data.hydration();
-                    double cappedCurrentQuenched = Math.min(BarOverlayImpl.MAX_STAT, currentQuenched);
-                    double cappedNewQuenched = Math.min(BarOverlayImpl.MAX_STAT, cappedCurrentQuenched + previewQuenched);
-                    double quenchedPreview = Math.max(0, cappedNewQuenched - cappedCurrentQuenched);
-
-                    if (thirstPreview > 0 || quenchedPreview > 0) {
-                        float breath = ModUtils.getBreathingAlpha(context.getGuiTicks());
-
-                        renderPreviewBar(graphics, thirstPreview, maxThirst, barWidthT, thirstColor, breath, xStart, yStart);
-
-                        renderPreviewBar(graphics, quenchedPreview, maxThirst, barWidthH, hydrationColor, breath, xStart, yStart);
-
-                        renderWhitePreviewOverlay(graphics, thirstPreview, quenchedPreview, maxThirst, barWidthT, breath, xStart, yStart);
-                    }
-                }
-            } catch (Throwable t) {
-                // TWT not loaded or no data — silent skip
-            }
+        if (held.isEmpty() || !ConfigCache.showHeldDrinkOverlay) {
+            return;
         }
+        ThirstData preview = ThirstSources.previewDrink(held);
+        if (preview == null) {
+            return;
+        }
+
+        int currentThirstVal = data.thirst();
+        int newThirstVal = Math.min((int) maxThirst, currentThirstVal + preview.thirst());
+        double thirstPreview = Math.max(0, newThirstVal - currentThirstVal);
+
+        double cappedCurrentQuenched = Math.min(BarOverlayImpl.MAX_STAT, data.hydration());
+        double cappedNewQuenched = Math.min(BarOverlayImpl.MAX_STAT, cappedCurrentQuenched + preview.hydration());
+        double quenchedPreview = Math.max(0, cappedNewQuenched - cappedCurrentQuenched);
+
+        if (thirstPreview <= 0 && quenchedPreview <= 0) {
+            return;
+        }
+
+        float breath = ModUtils.getBreathingAlpha(context.getGuiTicks());
+        renderPreviewBar(graphics, thirstPreview, maxThirst, barWidthT, thirstColor, breath, xStart, yStart);
+        renderPreviewBar(graphics, quenchedPreview, maxThirst, barWidthH, hydrationColor, breath, xStart, yStart);
+        renderWhitePreviewOverlay(graphics, thirstPreview, quenchedPreview, maxThirst, barWidthT, breath, xStart, yStart);
     }
 
     @Override
