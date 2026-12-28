@@ -88,7 +88,7 @@ TWT 与 TWR **共用 modid `thirst`**，所以 `ModList.isLoaded("thirst")` 无�
 ## 8. 发版状态
 
 - `1.5.6` 已发布（Modrinth `1.21.1-1.5.6`）：Thirst Was Reclaimed 支持（#2）。
-- `1.5.7` 待发布：Thirst Was Taken 2 支持（#4）。已完成：
+- `1.5.7` 已发布（Modrinth `1.21.1-1.5.7`，version id `l7XDXgc9`；GitHub Release `v1.5.7`）：Thirst Was Taken 2 支持（#4）。已完成：
 
 1. `libs.versions.toml` 的 `mod_version` bump 到 `1.5.7`（CurseForge 未发布，不更新 `release-curseforce.md`）。
 2. `docs/release/release-modrinth.md` 的 Mod Compatibility 列表补 `Thirst Was Reclaimed` 与 `Thirst Was Taken 2`，“Why Download” 段的模组计数 seven → eight。
